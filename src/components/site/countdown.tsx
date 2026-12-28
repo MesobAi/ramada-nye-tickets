@@ -31,7 +31,7 @@ const UNITS: Array<{ key: keyof Remaining; label: string }> = [
 export function Countdown({
   startsAt = EVENT_STARTS_AT,
   endsAt = EVENT_ENDS_AT,
-  variant = "section",
+  variant = "compact",
 }: {
   startsAt?: string;
   endsAt?: string;
@@ -66,70 +66,54 @@ export function Countdown({
 
   const subheading =
     now === null
-      ? "31 December 2026 · 6:00 PM EAT"
+      ? "31 December 2026 · 6:00 PM – 12:00 AM EAT"
       : phase === "before"
-        ? "Thursday, 31 December 2026 · 6:00 PM EAT · Ramada Hotel, Addis Ababa"
+        ? "Doors open in · 31 December 2026 · 6:00 PM – 12:00 AM EAT"
         : phase === "live"
           ? "Food, drinks and DJ until midnight — enjoy the night!"
-          : "Thank you for celebrating with Talent Bridge Ethiopia.";
+          : "Thank you for celebrating with us.";
 
   const compact = variant === "compact";
+  const gridVisible = !compact;
 
   return (
     <div
-      className={
-        compact
-          ? "flex flex-col gap-4"
-          : "flex flex-col items-center gap-8 text-center"
-      }
+      className="flex flex-col gap-2 mt-2"
       role="timer"
       aria-label={`${heading}. ${subheading}`}
     >
-      <div className={compact ? "" : "max-w-2xl"}>
-        <p className="eyebrow">{compact ? "Countdown" : "The final countdown"}</p>
-        <h2
-          className={
-            compact
-              ? "mt-3 font-display text-3xl leading-tight font-medium text-foreground"
-              : "mt-4 font-display text-4xl leading-tight font-medium text-foreground sm:text-5xl"
-          }
+      <p className="eyebrow">
+        {compact ? "Countdown" : "The final countdown"}
+      </p>
+
+      <h2 className="mt-0 font-display text-sm font-medium text-foreground">
+        {heading}
+      </h2>
+
+      {gridVisible && (
+        <div
+          className="grid w-full grid-cols-4 gap-2.5 sm:gap-4 max-w-2xl"
+          aria-hidden="true"
         >
-          {heading}
-        </h2>
-      </div>
+          {UNITS.map(
+            ({ key, label }) => (
+              <div
+                key={key}
+                className="flex flex-col items-center justify-center rounded-sm px-2 py-1 text-xs"
+              >
+                <span className="tabular font-display leading-none font-medium text-gold">
+                  {now === null ? "--" : String(remaining[key]).padStart(2, "0")}
+                </span>
+                <span className="mt-1 text-[0.56rem] text-muted-foreground uppercase">
+                  {label}
+                </span>
+              </div>
+            )
+          )}
+        </div>
+      )}
 
-      <div
-        className={`grid w-full grid-cols-4 ${compact ? "max-w-md gap-2" : "max-w-3xl gap-2.5 sm:gap-4"}`}
-        aria-hidden="true"
-      >
-        {UNITS.map(({ key, label }) => (
-          <div
-            key={key}
-            className={`glass-card relative flex flex-col items-center justify-center rounded-2xl ${
-              compact ? "px-2 py-4" : "px-2 py-6 sm:py-8"
-            }`}
-          >
-            <span
-              className={`tabular font-display leading-none font-medium text-gold-gradient ${
-                compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl"
-              }`}
-            >
-              {now === null ? "--" : String(remaining[key]).padStart(2, "0")}
-            </span>
-            <span
-              className={`mt-2 font-semibold tracking-[0.24em] text-muted-foreground uppercase ${
-                compact ? "text-[0.6rem]" : "text-[0.62rem] sm:text-xs"
-              }`}
-            >
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <p
-        className={`text-sm text-muted-foreground ${compact ? "" : "-mt-2 max-w-xl"}`}
-      >
+      <p className="text-sm text-muted-foreground mt-1">
         {subheading}
       </p>
     </div>

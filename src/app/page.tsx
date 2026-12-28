@@ -37,7 +37,7 @@ export default async function HomePage() {
 
         <section
           aria-label="Countdown to the event"
-          className="relative border-b border-gold/10 py-16 sm:py-20"
+          className="relative border-b border-gold/10 py-4 sm:py-6"
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <Countdown />

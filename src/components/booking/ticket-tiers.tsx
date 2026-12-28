@@ -2,11 +2,8 @@
 
 import {
   ArrowRight,
-  Ban,
-  CircleCheck,
-  Hourglass,
-  Loader2,
-  Lock,
+  CheckCircle,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useHalfMinuteClock } from "@/hooks/use-clock";
@@ -15,59 +12,14 @@ import {
   formatDateTimeEt,
   formatEtb,
   getTicketAvailability,
-  type Availability,
 } from "@/lib/event";
 import type { PublicTicketType } from "@/lib/tickets";
 import { useBookingTier } from "./booking-provider";
 
-function AvailabilityNote({
-  availability,
-  nowKnown,
-  startsAt,
-}: {
-  availability: Availability;
-  nowKnown: boolean;
-  startsAt: string | null;
-}) {
-  if (!nowKnown) {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-        Checking availability…
-      </span>
-    );
-  }
-  if (availability.available) {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-300/90">
-        <CircleCheck className="size-4" aria-hidden="true" />
-        Available now
-      </span>
-    );
-  }
-  if (availability.reason === "not_started") {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-200/85">
-        <Hourglass className="size-3.5" aria-hidden="true" />
-        Opens {startsAt ? formatDateTimeEt(startsAt) : "soon"}
-      </span>
-    );
-  }
-  if (availability.reason === "ended") {
-    return (
-      <span className="inline-flex items-center gap-2 text-xs font-semibold text-rose-300/85">
-        <Ban className="size-3.5" aria-hidden="true" />
-        Registration closed
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-      <Lock className="size-3.5" aria-hidden="true" />
-      Not available
-    </span>
-  );
-}
+type AvailabilityInfo = {
+  available: boolean;
+  reason?: "inactive" | "not_started" | "ended";
+};
 
 export function TicketTiers({
   ticketTypes,
@@ -86,97 +38,86 @@ export function TicketTiers({
     <section
       id="tickets"
       aria-labelledby="tickets-heading"
-      className="relative scroll-mt-24 py-24 sm:py-28"
+      className="relative scroll-mt-4 py-4 sm:py-8"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gold"
       />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">Tickets</p>
+          <p className="mb-2 text-sm font-semibold tracking-[0.15em] text-gold uppercase">
+            Tickets
+          </p>
           <h2
             id="tickets-heading"
-            className="mt-5 font-display text-4xl leading-[1.05] font-medium text-champagne sm:text-5xl lg:text-6xl"
+            className="mb-4 font-display font-medium text-foreground sm:text-4xl"
           >
-            Choose your{" "}
-            <span className="text-gold-gradient italic">experience.</span>
+            Choose your ticket
           </h2>
-          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-            Every ticket includes entry to the New Year&apos;s Eve celebration
-            at Ramada Hotel. Prices are in Ethiopian Birr (ETB) and are
-            confirmed securely when you book.
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Prices are in Ethiopian Birr (ETB) and are confirmed securely when
+            you book.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {activeTypes.map((type) => {
-            const availability: Availability = now
+            const availability: AvailabilityInfo = now
               ? getTicketAvailability(type, now)
               : { available: true };
             const canBook = now !== null && availability.available;
             const selected = selectedSlug === type.slug;
-            const featured = type.slug === "vip" || type.slug === "early";
 
             return (
               <article
                 key={type.slug}
                 className={cn(
-                  "group relative flex flex-col overflow-hidden rounded-[1.75rem] border p-6 transition-all duration-300 sm:p-7",
-                  featured
-                    ? "border-gold/40 bg-[linear-gradient(180deg,rgba(201,163,93,0.13),rgba(13,13,16,0.96)_46%)] shadow-[0_34px_80px_-38px_rgba(201,163,93,0.55)]"
-                    : "border-gold/15 bg-card/80 hover:border-gold/35",
-                  selected &&
-                    "border-gold/70 ring-1 ring-gold/35 ring-offset-2 ring-offset-background",
+                  "group relative flex flex-col overflow-hidden rounded-lg border p-5 sm:p-6 transition-colors duration-200",
+                  selected
+                    ? "border-gold bg-gold/5 text-foreground"
+                    : "bg-card hover:border-gold/30",
+                  !canBook && "opacity-50 cursor-not-allowed",
                 )}
                 aria-current={selected ? "true" : undefined}
+                style={{
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
               >
-                {featured && (
+                {/* Selection indicator */}
+                {selected && (
                   <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[3px] bg-gold-gradient"
+                    className="absolute -top-1 -left-1 size-3 rounded-full bg-gold text-foreground border-2 border-foreground"
                   />
                 )}
 
-                <div className="flex min-h-7 items-start justify-between gap-3">
-                  {type.note ? (
-                    <span className="inline-flex rounded-full border border-gold/25 bg-gold/[0.08] px-3 py-1 text-[0.6rem] font-semibold tracking-[0.18em] text-gold uppercase">
-                      {type.note}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                  {selected && (
-                    <span
-                      className="flex size-6 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-primary-foreground"
-                      title="Selected ticket category"
-                    >
-                      <CircleCheck className="size-3.5" aria-hidden="true" />
-                      <span className="sr-only">Selected</span>
-                    </span>
-                  )}
-                </div>
-
-                <h3 className="mt-5 font-display text-[1.75rem] leading-tight font-medium text-champagne">
+                <h3 className="mt-2 font-display text-[1.25rem] leading-tight font-medium text-foreground">
                   {type.name}
                 </h3>
-                <p className="mt-2 min-h-[3rem] text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
                   {type.description}
                 </p>
 
-                <div className="mt-5 flex items-end gap-2">
-                  <span className="tabular font-display text-5xl leading-none font-semibold text-gold-gradient sm:text-[3.35rem]">
-                    {new Intl.NumberFormat("en-US").format(type.priceEtb)}
+                <div className="mt-3 flex items-end justify-between gap-2">
+                  <span className="tabular font-display text-2xl leading-none font-semibold text-gold">
+                    {formatEtb(type.priceEtb)}
                   </span>
-                  <span className="pb-1.5 text-[0.68rem] font-semibold tracking-[0.24em] text-gold/80 uppercase">
-                    ETB
+
+                  <span
+                    className={cn(
+                      "text-[0.56rem] font-semibold tracking-[0.14em] uppercase text-gold/80",
+                      !canBook && "text-muted-foreground cursor-not-allowed",
+                    )}
+                  >
+                    {canBook ? "ETB" : "Sold out"}
                   </span>
                 </div>
-                <span className="sr-only">{formatEtb(type.priceEtb)} per ticket</span>
 
-                <div className="hairline-gold my-6 h-px" />
+                <hr className="my-3 hairline-gold" />
 
-                <div className="mt-auto space-y-4">
+                <div className="mt-auto">
                   <AvailabilityNote
                     availability={availability}
                     nowKnown={now !== null}
@@ -184,11 +125,11 @@ export function TicketTiers({
                   />
                   <Button
                     type="button"
-                    variant={featured || selected ? "gold" : "outlineGold"}
+                    variant={selected ? "gold" : "outlineGold"}
                     size="lg"
                     disabled={!canBook}
                     onClick={() => selectTier(type.slug)}
-                    className="w-full rounded-full text-[0.74rem] font-semibold tracking-[0.16em] uppercase"
+                    className="w-full rounded-full text-sm font-semibold tracking-[0.14em] uppercase"
                     aria-label={
                       canBook
                         ? `${selected ? "Continue booking with" : "Choose"} ${type.name}, ${formatEtb(type.priceEtb)}`
@@ -204,11 +145,60 @@ export function TicketTiers({
           })}
         </div>
 
-        <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground/80">
+        <p className="mt-4 text-xs text-muted-foreground/80">
           Registration periods are set by the organizer and can change. Early
           registration includes food and drinks for one person.
         </p>
       </div>
     </section>
+  );
+}
+
+function AvailabilityNote({
+  availability,
+  nowKnown,
+  startsAt,
+}: {
+  availability: AvailabilityInfo;
+  nowKnown: boolean;
+  startsAt: string | null;
+}) {
+  if (!nowKnown) {
+    return (
+      <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <span />
+        Checking availability…
+      </span>
+    );
+  }
+  if (availability.available) {
+    return (
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-gold">
+        <CheckCircle className="size-3.5" aria-hidden="true" />
+        Available now
+      </span>
+    );
+  }
+  if (availability.reason === "not_started") {
+    return (
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300/85">
+        <span />
+        Opens {startsAt ? formatDateTimeEt(startsAt) : "soon"}
+      </span>
+    );
+  }
+  if (availability.reason === "ended") {
+    return (
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-red-400/85">
+        <XCircle className="size-3.5" aria-hidden="true" />
+        Registration closed
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+      <span />
+      Not available
+    </span>
   );
 }

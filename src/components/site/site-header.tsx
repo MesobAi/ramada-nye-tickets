@@ -1,58 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Menu, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
-  SheetClose,
+  SheetTrigger,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
+  SheetDescription,
+  SheetClose,
 } from "@/components/ui/sheet";
-import { PLACEHOLDER_ASSETS } from "@/lib/assets";
-
-const NAV_LINKS = [
-  { href: "#details", label: "The Evening" },
-  { href: "#tickets", label: "Tickets" },
-  { href: "#how-it-works", label: "How It Works" },
-] as const;
 
 export function SiteHeader() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? "border-b border-gold/15 bg-white/85 backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50 transition-all duration-500">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg"
-          aria-label="Ramada Hotel New Year's Eve Celebration — home"
+          className="text-lg font-semibold tracking-wide text-foreground"
+          aria-label="Talent Bridge Ethiopia — New Year&#39;s Eve home"
         >
-          <img
-            src={PLACEHOLDER_ASSETS.logo}
-            alt="Ramada Hotel, Addis Ababa"
-            width={392}
-            height={96}
-            className="h-10 w-auto sm:h-11"
-          />
+          Talent Bridge Ethiopia
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
@@ -94,14 +67,10 @@ export function SiteHeader() {
                 <Menu aria-hidden="true" />
               </Button>
             </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[86vw] max-w-sm border-gold/15 bg-white p-7"
-            >
+            <SheetContent side="right" className="w-[86vw] max-w-sm border-gold/15 bg-background p-7">
               <SheetHeader className="p-0 text-left">
                 <SheetTitle className="font-display text-3xl font-medium text-foreground">
-                  New Year&apos;s Eve{" "}
-                  <span className="text-gold-gradient italic">Celebration</span>
+                  New Year&#39;s Eve Celebration
                 </SheetTitle>
                 <SheetDescription className="text-sm text-muted-foreground">
                   Ramada Hotel, Addis Ababa · 31 December 2026
@@ -134,7 +103,7 @@ export function SiteHeader() {
                     asChild
                     variant="gold"
                     size="xl"
-                    className="w-full"
+                    className="w-full sm:w-auto"
                   >
                     <a href="#booking">
                       Reserve Tickets
@@ -153,3 +122,9 @@ export function SiteHeader() {
     </header>
   );
 }
+
+const NAV_LINKS = [
+  { href: "#details", label: "The Evening" },
+  { href: "#tickets", label: "Tickets" },
+  { href: "#how-it-works", label: "How It Works" },
+] as const;
