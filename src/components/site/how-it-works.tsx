@@ -29,7 +29,7 @@ export function HowItWorks() {
       className="relative scroll-mt-24 py-24 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="glass-card bg-grain relative overflow-hidden rounded-[2.25rem] px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
+        <div className="glass-card relative overflow-hidden rounded-[2.25rem] px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 right-0 size-80 rounded-full bg-gold/[0.09] blur-3xl"
@@ -38,7 +38,7 @@ export function HowItWorks() {
             <p className="eyebrow">How It Works</p>
             <h2
               id="how-heading"
-              className="mt-5 font-display text-4xl leading-[1.05] font-medium text-champagne sm:text-5xl"
+              className="mt-5 font-display text-4xl leading-[1.05] font-medium text-foreground sm:text-5xl"
             >
               From reservation to{" "}
               <span className="text-gold-gradient italic">QR ticket.</span>
@@ -66,7 +66,7 @@ export function HowItWorks() {
                     />
                   )}
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-medium text-champagne">
+                <h3 className="mt-6 font-display text-2xl font-medium text-foreground">
                   {title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">

@@ -34,7 +34,7 @@ export function Hero({
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="stage-backdrop bg-grain relative isolate overflow-hidden"
+      className="relative isolate overflow-hidden"
     >
       {/* Ambient ornaments */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -73,7 +73,7 @@ export function Hero({
             {ACTIVITIES.map(({ label, icon: Icon }) => (
               <span
                 key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-1.5 text-[0.72rem] font-semibold tracking-[0.2em] text-champagne uppercase"
+                className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-1.5 text-[0.72rem] font-semibold tracking-[0.2em] text-foreground uppercase"
               >
                 <Icon className="size-3.5 text-gold" aria-hidden="true" />
                 {label}
@@ -113,7 +113,7 @@ export function Hero({
                 <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
                   Date
                 </dt>
-                <dd className="mt-1 text-sm leading-snug font-medium text-champagne">
+                <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
                   31 December 2026
                 </dd>
               </div>
@@ -126,7 +126,7 @@ export function Hero({
                 <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
                   Time
                 </dt>
-                <dd className="mt-1 text-sm leading-snug font-medium text-champagne">
+                <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
                   {formatEventTime()} – Midnight EAT
                 </dd>
               </div>
@@ -139,7 +139,7 @@ export function Hero({
                 <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
                   Venue
                 </dt>
-                <dd className="mt-1 text-sm leading-snug font-medium text-champagne">
+                <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
                   Ramada Hotel, Addis Ababa
                 </dd>
               </div>
@@ -159,7 +159,7 @@ export function Hero({
           />
 
           <figure className="relative">
-            <div className="relative rounded-[2rem] border border-gold/35 bg-[#0c0c10]/90 p-2.5 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-sm sm:p-3">
+            <div className="relative rounded-[2rem] border border-gold/35 bg-white/90 p-2.5 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-sm sm:p-3">
               <div className="rounded-[1.55rem] border border-gold/20 p-1.5">
                 <div className="overflow-hidden rounded-[1.15rem] bg-black">
                   <img
@@ -200,7 +200,7 @@ export function Hero({
                 <p className="text-[0.6rem] font-semibold tracking-[0.22em] text-gold uppercase">
                   Thursday
                 </p>
-                <p className="font-display text-xl font-semibold text-champagne">
+                <p className="font-display text-xl font-semibold text-foreground">
                   31 · 12 · 2026
                 </p>
               </div>

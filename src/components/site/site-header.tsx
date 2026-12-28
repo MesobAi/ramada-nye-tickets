@@ -36,7 +36,7 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-gold/15 bg-[#070709]/85 backdrop-blur-xl"
+          ? "border-b border-gold/15 bg-white/85 backdrop-blur-xl"
           : "border-b border-transparent bg-transparent"
       }`}
     >
@@ -96,10 +96,10 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-[86vw] max-w-sm border-gold/15 bg-[#0b0b0e] p-7"
+              className="w-[86vw] max-w-sm border-gold/15 bg-white p-7"
             >
               <SheetHeader className="p-0 text-left">
-                <SheetTitle className="font-display text-3xl font-medium text-champagne">
+                <SheetTitle className="font-display text-3xl font-medium text-foreground">
                   New Year&apos;s Eve{" "}
                   <span className="text-gold-gradient italic">Celebration</span>
                 </SheetTitle>

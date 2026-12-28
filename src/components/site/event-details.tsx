@@ -50,7 +50,7 @@ export function EventDetails({
           <p className="eyebrow">The Evening</p>
           <h2
             id="details-heading"
-            className="mt-5 font-display text-4xl leading-[1.05] font-medium text-champagne sm:text-5xl lg:text-6xl"
+            className="mt-5 font-display text-4xl leading-[1.05] font-medium text-foreground sm:text-5xl lg:text-6xl"
           >
             One night. Every reason to{" "}
             <span className="text-gold-gradient italic">celebrate.</span>
@@ -80,7 +80,7 @@ export function EventDetails({
                   {label}
                 </span>
               </div>
-              <h3 className="mt-7 font-display text-3xl leading-tight font-medium text-champagne">
+              <h3 className="mt-7 font-display text-3xl leading-tight font-medium text-foreground">
                 {title}
               </h3>
               <div className="hairline-gold my-5 h-px" />
@@ -111,7 +111,7 @@ export function EventDetails({
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2 px-5 pb-4 text-[0.65rem] font-semibold tracking-[0.22em] text-champagne/90 uppercase">
+              <figcaption className="absolute inset-x-0 bottom-0 flex items-center gap-2 px-5 pb-4 text-[0.65rem] font-semibold tracking-[0.22em] text-foreground/90 uppercase">
                 <span className="size-1.5 rotate-45 bg-gold" aria-hidden="true" />
                 {captions[index]}
               </figcaption>

@@ -11,7 +11,10 @@ import {
 
 type BookingTierContextValue = {
   selectedSlug: string;
+  /** Select a category from the pricing grid and scroll to the wizard. */
   selectTier: (slug: string) => void;
+  /** Select a category inside the wizard without scrolling. */
+  setSelectedSlug: (slug: string) => void;
 };
 
 const BookingTierContext = createContext<BookingTierContextValue | null>(null);
@@ -36,7 +39,7 @@ export function BookingTierProvider({
   }, []);
 
   const value = useMemo(
-    () => ({ selectedSlug, selectTier }),
+    () => ({ selectedSlug, selectTier, setSelectedSlug }),
     [selectedSlug, selectTier],
   );
 

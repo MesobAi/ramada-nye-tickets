@@ -90,8 +90,8 @@ export function Countdown({
         <h2
           className={
             compact
-              ? "mt-3 font-display text-3xl leading-tight font-medium text-champagne"
-              : "mt-4 font-display text-4xl leading-tight font-medium text-champagne sm:text-5xl"
+              ? "mt-3 font-display text-3xl leading-tight font-medium text-foreground"
+              : "mt-4 font-display text-4xl leading-tight font-medium text-foreground sm:text-5xl"
           }
         >
           {heading}

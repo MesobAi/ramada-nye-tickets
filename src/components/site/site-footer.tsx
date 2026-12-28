@@ -5,7 +5,7 @@ import { EVENT_DEFAULTS, PAYMENT_DEFAULTS } from "@/lib/event";
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-auto border-t border-gold/15 bg-[#060608]">
+    <footer className="relative mt-auto border-t border-gold/15 bg-[#f7f7f5]">
       <div
         aria-hidden="true"
         className="hairline-gold absolute inset-x-0 top-0 h-px"
@@ -32,22 +32,22 @@ export function SiteFooter() {
           </h2>
           <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
             <li>
-              <a href="#details" className="transition-colors hover:text-champagne">
+              <a href="#details" className="transition-colors hover:text-foreground">
                 The Evening
               </a>
             </li>
             <li>
-              <a href="#tickets" className="transition-colors hover:text-champagne">
+              <a href="#tickets" className="transition-colors hover:text-foreground">
                 Tickets &amp; Prices
               </a>
             </li>
             <li>
-              <a href="#how-it-works" className="transition-colors hover:text-champagne">
+              <a href="#how-it-works" className="transition-colors hover:text-foreground">
                 How It Works
               </a>
             </li>
             <li>
-              <a href="#booking" className="transition-colors hover:text-champagne">
+              <a href="#booking" className="transition-colors hover:text-foreground">
                 Reserve Tickets
               </a>
             </li>
@@ -62,7 +62,7 @@ export function SiteFooter() {
             <li className="flex items-start gap-3">
               <Landmark className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
               <div>
-                <p className="font-medium text-champagne">
+                <p className="font-medium text-foreground">
                   {PAYMENT_DEFAULTS.cbe.label}
                 </p>
                 <p className="mt-0.5 text-muted-foreground">
@@ -76,7 +76,7 @@ export function SiteFooter() {
             <li className="flex items-start gap-3">
               <Smartphone className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
               <div>
-                <p className="font-medium text-champagne">
+                <p className="font-medium text-foreground">
                   {PAYMENT_DEFAULTS.telebirr.label}
                 </p>
                 <p className="mt-0.5 text-muted-foreground">
@@ -95,7 +95,7 @@ export function SiteFooter() {
             Organiser
           </h2>
           <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
-            <li className="font-medium text-champagne">
+            <li className="font-medium text-foreground">
               {EVENT_DEFAULTS.organizer}
             </li>
             <li>Ramada Hotel, Addis Ababa</li>

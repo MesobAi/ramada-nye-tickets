@@ -6,9 +6,23 @@ import { Hero } from "@/components/site/hero";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { DEFAULT_PUBLIC_TICKET_TYPES } from "@/lib/tickets";
+import { getBookingPageData } from "@/lib/data";
 
-export default function HomePage() {
+// Prices, registration windows and payment details are read per request so
+// admin changes are reflected immediately. Blocking SSR is intentional here.
+export const instant = false;
+
+export default async function HomePage() {
+  const { ticketTypes, payments, salesEnabled } = await getBookingPageData();
+
+  const bookable = ticketTypes
+    .filter((type) => type.isActive)
+    .sort((a, b) => a.priceEtb - b.priceEtb);
+  const initialSlug =
+    bookable.find((type) => type.slug === "early")?.slug ??
+    bookable[0]?.slug ??
+    "early";
+
   return (
     <>
       <a
@@ -32,8 +46,13 @@ export default function HomePage() {
 
         <EventDetails />
 
-        <BookingExperience initialSlug="early">
-          <TicketTiers ticketTypes={DEFAULT_PUBLIC_TICKET_TYPES} />
+        <BookingExperience
+          initialSlug={initialSlug}
+          ticketTypes={ticketTypes}
+          payments={payments}
+          salesEnabled={salesEnabled}
+        >
+          <TicketTiers ticketTypes={ticketTypes} />
           <HowItWorks />
         </BookingExperience>
       </main>

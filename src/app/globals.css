@@ -59,46 +59,46 @@
  * The app is dark-first: `.dark` tokens are mirrored on `:root` so the
  * palette holds even if the class is missing.
  */
-:root,
-.dark {
-  color-scheme: dark;
-  --background: #070709;
-  --foreground: #f4efe5;
-  --card: #0e0e11;
-  --card-foreground: #f4efe5;
-  --popover: #131317;
-  --popover-foreground: #f4efe5;
-  --primary: #c9a35d;
-  --primary-foreground: #0b0905;
-  --secondary: #1a191d;
-  --secondary-foreground: #f4efe5;
-  --muted: #16161a;
-  --muted-foreground: #a29b8c;
-  --accent: #211b11;
-  --accent-foreground: #ecdcb4;
-  --destructive: #e25c5c;
-  --border: rgb(217 180 111 / 0.18);
-  --input: rgb(244 239 229 / 0.12);
-  --ring: #c9a35d;
-  --gold: #c9a35d;
-  --gold-soft: #e6cd97;
+/* Light, premium white design system — Talent Bridge Ethiopia NYE event */
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #202020;
+  --card: #ffffff;
+  --card-foreground: #202020;
+  --popover: #ffffff;
+  --popover-foreground: #202020;
+  --primary: #b8924a;
+  --primary-foreground: #ffffff;
+  --secondary: #f7f7f5;
+  --secondary-foreground: #202020;
+  --muted: #f7f7f5;
+  --muted-foreground: #777777;
+  --accent: #f7f7f5;
+  --accent-foreground: #202020;
+  --destructive: #dc2626;
+  --border: #e8e8e6;
+  --input: #e8e8e6;
+  --ring: #b8924a;
+  --gold: #b8924a;
+  --gold-soft: #d4b97a;
   --gold-deep: #8a6a33;
   --champagne: #f1e2c2;
-  --ink: #070709;
-  --chart-1: #c9a35d;
-  --chart-2: #e6cd97;
+  --ink: #202020;
+  --chart-1: #b8924a;
+  --chart-2: #d4b97a;
   --chart-3: #8a6a33;
-  --chart-4: #6f6a60;
-  --chart-5: #3a3730;
-  --radius: 0.875rem;
-  --sidebar: #0c0c0f;
-  --sidebar-foreground: #f4efe5;
-  --sidebar-primary: #c9a35d;
-  --sidebar-primary-foreground: #0b0905;
-  --sidebar-accent: #1c1a17;
-  --sidebar-accent-foreground: #ecdcb4;
-  --sidebar-border: rgb(217 180 111 / 0.16);
-  --sidebar-ring: #c9a35d;
+  --chart-4: #a8a8a4;
+  --chart-5: #777777;
+  --radius: 0.625rem;
+  --sidebar: #f7f7f5;
+  --sidebar-foreground: #202020;
+  --sidebar-primary: #b8924a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0ee;
+  --sidebar-accent-foreground: #202020;
+  --sidebar-border: #e8e8e6;
+  --sidebar-ring: #b8924a;
 }
 
 @layer base {
