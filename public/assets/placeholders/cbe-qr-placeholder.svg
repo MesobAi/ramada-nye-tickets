@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-label="Temporary placeholder for the Commercial Bank of Ethiopia payment QR image. No QR code is present.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101013"/>
+      <stop offset="1" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e7c8"/>
+      <stop offset="0.4" stop-color="#d9b877"/>
+      <stop offset="0.75" stop-color="#b48a45"/>
+      <stop offset="1" stop-color="#edd4a2"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="640" rx="36" fill="url(#bg)"/>
+  <rect x="20" y="20" width="600" height="600" rx="26" fill="none" stroke="url(#gold)" stroke-opacity="0.65" stroke-width="1.5"/>
+  <rect x="34" y="34" width="572" height="572" rx="18" fill="none" stroke="#c9a35d" stroke-opacity="0.25" stroke-dasharray="4 8"/>
+
+  <!-- scan-frame corners only: deliberately NOT a QR pattern -->
+  <g stroke="url(#gold)" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M120 196 V132 H184"/>
+    <path d="M456 132 H520 V196"/>
+    <path d="M520 444 V508 H456"/>
+    <path d="M184 508 H120 V444"/>
+  </g>
+
+  <!-- simple bank glyph -->
+  <g transform="translate(320 300)" fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-62 -30 L0 -66 L62 -30 Z"/>
+    <path d="M-46 -18 V34 M-18 -18 V34 M18 -18 V34 M46 -18 V34"/>
+    <path d="M-64 52 H64 M-54 34 H54"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="320" y="420" font-size="20" font-weight="700" letter-spacing="7" fill="#e2c286">CBE PAYMENT QR</text>
+    <text x="320" y="452" font-size="14" letter-spacing="2" fill="#b9b2a4">QR image coming soon</text>
+    <text x="320" y="486" font-size="13" letter-spacing="1.5" fill="#f1e2c2">Pay to CBE account 1000539578708</text>
+    <text x="320" y="562" font-size="12" letter-spacing="5" fill="#c9a35d">PLACEHOLDER · NOT SCANNABLE</text>
+  </g>
+</svg>

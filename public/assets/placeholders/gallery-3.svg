@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Abstract celebration sparkle imagery placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f0f13"/><stop offset="1" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e7c8"/><stop offset="0.5" stop-color="#c9a35d"/><stop offset="1" stop-color="#8a6a33"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="72%" cy="30%" r="55%">
+      <stop offset="0" stop-color="#c9a35d" stop-opacity="0.28"/><stop offset="1" stop-color="#c9a35d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+
+  <!-- champagne coupe silhouette, line art -->
+  <g fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M470 250 H730 C720 390 650 452 600 456 C550 452 480 390 470 250 Z" stroke-opacity="0.8"/>
+    <path d="M498 300 H702" stroke-opacity="0.35"/>
+    <path d="M600 456 V640"/>
+    <path d="M500 660 C540 640 660 640 700 660" stroke-opacity="0.8"/>
+    <path d="M470 250 C480 390 550 452 600 456 C650 452 720 390 730 250" stroke-opacity="0.3"/>
+  </g>
+
+  <!-- bubbles -->
+  <g fill="none" stroke="#e6cd97" stroke-opacity="0.75">
+    <circle cx="540" cy="380" r="9"/><circle cx="592" cy="332" r="6"/><circle cx="646" cy="392" r="11"/>
+    <circle cx="572" cy="420" r="4"/><circle cx="626" cy="360" r="5"/><circle cx="688" cy="330" r="4"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#f3e1ba">
+    <path d="M880 200 l7 20 20 7 -20 7 -7 20 -7 -20 -20 -7 20 -7z" fill-opacity="0.9"/>
+    <path d="M300 250 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z" fill-opacity="0.65"/>
+    <path d="M960 470 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" fill-opacity="0.6"/>
+    <path d="M242 520 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" fill-opacity="0.45"/>
+    <path d="M830 610 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill-opacity="0.5"/>
+  </g>
+
+  <!-- arcs -->
+  <g fill="none" stroke="#c9a35d" stroke-opacity="0.2">
+    <path d="M120 760 C300 640 420 640 600 720 C780 800 920 620 1090 560"/>
+    <path d="M120 800 C320 690 440 690 600 758 C780 836 920 668 1090 606"/>
+  </g>
+
+  <text x="1128" y="66" font-family="Helvetica, Arial, sans-serif" text-anchor="end" font-size="13" letter-spacing="5" fill="#c9a35d" fill-opacity="0.6">PLACEHOLDER 03</text>
+</svg>

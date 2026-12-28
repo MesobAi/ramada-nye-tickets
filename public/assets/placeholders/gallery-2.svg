@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-label="Abstract evening skyline imagery placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d0d11"/><stop offset="1" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e1ba"/><stop offset="1" stop-color="#8a6a33"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f3e1ba" stop-opacity="0.95"/><stop offset="0.55" stop-color="#c9a35d" stop-opacity="0.32"/><stop offset="1" stop-color="#c9a35d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <circle cx="600" cy="330" r="280" fill="url(#moon)"/>
+  <circle cx="600" cy="330" r="120" fill="none" stroke="url(#gold)" stroke-width="2" stroke-opacity="0.85"/>
+  <circle cx="600" cy="330" r="164" fill="none" stroke="#c9a35d" stroke-width="1.2" stroke-opacity="0.4"/>
+  <circle cx="600" cy="330" r="208" fill="none" stroke="#c9a35d" stroke-width="1" stroke-opacity="0.22"/>
+  <g stroke="#c9a35d" stroke-opacity="0.22">
+    <line x1="60" y1="330" x2="1140" y2="330"/>
+    <line x1="600" y1="60" x2="600" y2="600"/>
+  </g>
+  <g fill="#0a0a0d" stroke="url(#gold)" stroke-width="1.6" stroke-opacity="0.75">
+    <path d="M0 900 V720 H90 V650 H170 V710 H250 V600 H300 V540 H330 V600 H420 V690 H500 V760 H700 V700 H780 V620 H840 V560 H880 V620 H980 V700 H1060 V640 H1120 V720 H1200 V900 Z"/>
+  </g>
+  <g fill="#f3e1ba" fill-opacity="0.7">
+    <rect x="266" y="640" width="7" height="10"/><rect x="284" y="640" width="7" height="10"/>
+    <rect x="806" y="660" width="7" height="10"/><rect x="824" y="660" width="7" height="10"/>
+    <rect x="842" y="680" width="7" height="10"/><rect x="806" y="700" width="7" height="10"/>
+    <rect x="273" y="672" width="7" height="10"/><rect x="310" y="568" width="7" height="10"/>
+  </g>
+  <text x="1128" y="66" font-family="Helvetica, Arial, sans-serif" text-anchor="end" font-size="13" letter-spacing="5" fill="#c9a35d" fill-opacity="0.6">PLACEHOLDER 02</text>
+</svg>

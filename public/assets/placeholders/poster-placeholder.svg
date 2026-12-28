@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Temporary event poster placeholder for the Ramada Hotel New Year's Eve Celebration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070709"/>
+      <stop offset="0.45" stop-color="#14110c"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="24%" r="62%">
+      <stop offset="0" stop-color="#c9a35d" stop-opacity="0.34"/>
+      <stop offset="0.55" stop-color="#c9a35d" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#c9a35d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="floor" cx="50%" cy="100%" r="55%">
+      <stop offset="0" stop-color="#c9a35d" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#c9a35d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e7c8"/>
+      <stop offset="0.3" stop-color="#e2c286"/>
+      <stop offset="0.58" stop-color="#b98f49"/>
+      <stop offset="0.82" stop-color="#edd4a2"/>
+      <stop offset="1" stop-color="#f6e7c8"/>
+    </linearGradient>
+    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9a35d" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#e2c286" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#c9a35d" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer>
+      <feComposite operator="over" in2="SourceGraphic"/>
+    </filter>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <rect width="900" height="1200" fill="url(#glow)"/>
+  <rect width="900" height="1200" fill="url(#floor)"/>
+
+  <!-- deco sunburst behind title -->
+  <g stroke="#c9a35d" stroke-opacity="0.14" fill="none">
+    <circle cx="450" cy="430" r="250"/>
+    <circle cx="450" cy="430" r="200"/>
+    <circle cx="450" cy="430" r="292"/>
+    <g stroke-opacity="0.1">
+      <line x1="450" y1="120" x2="450" y2="740"/>
+      <line x1="150" y1="430" x2="750" y2="430"/>
+      <line x1="238" y1="218" x2="662" y2="642"/>
+      <line x1="662" y1="218" x2="238" y2="642"/>
+    </g>
+  </g>
+
+  <!-- double frame -->
+  <rect x="34" y="34" width="832" height="1132" fill="none" stroke="url(#gold)" stroke-opacity="0.7" stroke-width="1.4"/>
+  <rect x="48" y="48" width="804" height="1104" fill="none" stroke="#c9a35d" stroke-opacity="0.28" stroke-width="1"/>
+
+  <!-- corner ornaments -->
+  <g stroke="url(#gold)" stroke-width="1.4" fill="none" stroke-opacity="0.9">
+    <path d="M48 98 V48 H98"/>
+    <path d="M852 98 V48 H802"/>
+    <path d="M48 1102 V1152 H98"/>
+    <path d="M852 1102 V1152 H802"/>
+  </g>
+  <g fill="url(#gold)" fill-opacity="0.9">
+    <path d="M76 76 l9 9 -9 9 -9 -9z"/>
+    <path d="M824 76 l9 9 -9 9 -9 -9z"/>
+    <path d="M76 1124 l9 -9 9 9 -9 9z"/>
+    <path d="M824 1124 l9 -9 9 9 -9 9z"/>
+  </g>
+
+  <!-- top eyebrow -->
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#e2c286">
+    <text x="450" y="142" font-size="15" letter-spacing="7">RAMADA HOTEL · ADDIS ABABA</text>
+  </g>
+  <line x1="330" y1="164" x2="570" y2="164" stroke="url(#goldLine)" stroke-width="1"/>
+
+  <!-- title -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="450" y="300" font-size="34" letter-spacing="14" fill="#d8b777">NEW YEAR&#8217;S</text>
+    <text x="450" y="486" font-size="188" font-weight="700" letter-spacing="6" fill="url(#gold)">EVE</text>
+    <text x="450" y="586" font-size="74" font-style="italic" fill="#f1e2c2">Celebration</text>
+  </g>
+
+  <!-- divider -->
+  <g stroke="#c9a35d" stroke-opacity="0.7" fill="none">
+    <line x1="250" y1="642" x2="424" y2="642"/>
+    <line x1="476" y1="642" x2="650" y2="642"/>
+  </g>
+  <path d="M450 632 l10 10 -10 10 -10 -10z" fill="url(#gold)"/>
+
+  <!-- date -->
+  <g font-family="Georgia, 'Times New Roman', serif" text-anchor="middle">
+    <text x="450" y="764" font-size="92" fill="url(#gold)" letter-spacing="4">31 · 12 · 2026</text>
+  </g>
+  <text x="450" y="822" font-family="Helvetica, Arial, sans-serif" font-size="19" letter-spacing="6" text-anchor="middle" fill="#d9cfbc">6:00 PM EAT &#8212; MIDNIGHT</text>
+
+  <!-- activities -->
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#e9d6ab">
+    <text x="450" y="908" font-size="21" letter-spacing="9">FOOD &#160;·&#160; DRINKS &#160;·&#160; DJ</text>
+  </g>
+
+  <!-- organiser -->
+  <text x="450" y="990" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" font-size="13" letter-spacing="5" fill="#9f998c">HOSTED BY TALENT BRIDGE ETHIOPIA</text>
+
+  <!-- placeholder notice -->
+  <g>
+    <rect x="262" y="1046" width="376" height="52" rx="26" fill="none" stroke="#c9a35d" stroke-opacity="0.55" stroke-dasharray="5 6"/>
+    <text x="450" y="1070" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" font-size="12" letter-spacing="5" fill="#e2c286">POSTER PLACEHOLDER</text>
+    <text x="450" y="1086" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" font-size="10" letter-spacing="3" fill="#9f998c">FINAL ARTWORK COMING SOON</text>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#f3e1ba" fill-opacity="0.85">
+    <path d="M170 250 l3.2 8.8 8.8 3.2 -8.8 3.2 -3.2 8.8 -3.2 -8.8 -8.8 -3.2 8.8 -3.2z"/>
+    <path d="M734 330 l2.4 6.6 6.6 2.4 -6.6 2.4 -2.4 6.6 -2.4 -6.6 -6.6 -2.4 6.6 -2.4z" fill-opacity="0.6"/>
+    <path d="M700 604 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2z" fill-opacity="0.5"/>
+    <path d="M196 566 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2z" fill-opacity="0.55"/>
+  </g>
+</svg>
