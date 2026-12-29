@@ -1,34 +1,49 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
-import {
-  bookingFieldsSchema,
-  flattenFieldErrors,
-  type FieldErrors,
-} from "@/lib/validation";
-import { inspectReceiptFile } from "@/lib/receipts-server";
-import { isSupabaseConfigured, RECEIPTS_BUCKET } from "@/lib/supabase/config";
+import { z } from "zod";
+import { getTicketAvailability } from "@/lib/event";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { ALLOWED_RECEIPT_MIME_TYPES } from "@/lib/receipts";
+import { inspectStoredReceipt } from "@/lib/receipts-server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { RECEIPTS_BUCKET } from "@/lib/supabase/config";
+import { isSupabaseConfigured } from "@/lib/supabase/server-config";
 import {
   generateBookingReference,
   generateToken,
   hashToken,
 } from "@/lib/tokens";
-import { getTicketAvailability } from "@/lib/event";
+import { verifyReceiptProof } from "@/lib/upload-proof";
+import {
+  bookingFieldsSchema,
+  flattenFieldErrors,
+  type FieldErrors,
+} from "@/lib/validation";
 
 export type SubmitBookingResult =
   | { ok: true; reference: string; token: string }
   | {
       ok: false;
       error: string;
+      retryable?: boolean;
       fieldErrors?: FieldErrors<ErrorFields>;
     };
 
 type ErrorFields = Partial<Record<string, string>>;
 
-function fail(error: string, fieldErrors?: ErrorFields): SubmitBookingResult {
-  return { ok: false, error, fieldErrors };
+function fail(
+  error: string,
+  fieldErrors?: ErrorFields,
+  retryable = false,
+): SubmitBookingResult {
+  return { ok: false, error, retryable, fieldErrors };
 }
+
+const directReceiptSchema = z.object({
+  receiptPath: z.string().trim().min(1).max(200),
+  receiptMime: z.enum(ALLOWED_RECEIPT_MIME_TYPES),
+  receiptProof: z.string().trim().min(10).max(300),
+});
 
 export async function submitBooking(
   formData: FormData,
@@ -38,12 +53,34 @@ export async function submitBooking(
     return fail("Your reservation could not be submitted. Please try again.");
   }
 
+  const ip = await getClientIp();
+  const ipLimit = checkRateLimit("booking-ip", ip, 15, 10 * 60 * 1000);
+  if (!ipLimit.ok) {
+    return fail(
+      `Too many reservation attempts. Please wait ${ipLimit.retryAfterSeconds} seconds and try again.`,
+      undefined,
+      true,
+    );
+  }
+
+  const rawQuantity = Number(formData.get("quantity") ?? 1);
+  const rawAttendeeNames = formData
+    .getAll("attendeeNames")
+    .map((entry) => String(entry ?? ""));
+  const attendeeNames =
+    rawAttendeeNames.length > 0
+      ? rawAttendeeNames
+      : rawQuantity === 1
+        ? [String(formData.get("fullName") ?? "")]
+        : [];
+
   const parsed = bookingFieldsSchema.safeParse({
     fullName: String(formData.get("fullName") ?? ""),
     email: String(formData.get("email") ?? ""),
     phone: String(formData.get("phone") ?? ""),
-    ticketSlug: String(formData.get("ticketSlug") ?? ""),
+    ticketSlug: String(formData.get("ticketSlug") ?? "early") || "early",
     quantity: String(formData.get("quantity") ?? ""),
+    attendeeNames,
     paymentMethod: String(formData.get("paymentMethod") ?? ""),
     transactionReference: String(formData.get("transactionReference") ?? ""),
   });
@@ -56,24 +93,75 @@ export async function submitBooking(
   }
   const fields = parsed.data;
 
-  const receiptEntry = formData.get("receipt");
-  if (!(receiptEntry instanceof File)) {
+  // Per-identity rate limits (blocks flooding from one email/phone across IPs).
+  const emailLimit = checkRateLimit(
+    "booking-email",
+    fields.email,
+    5,
+    15 * 60 * 1000,
+  );
+  if (!emailLimit.ok) {
+    return fail(
+      `Too many reservations for this email address. Please wait ${emailLimit.retryAfterSeconds} seconds and try again.`,
+      undefined,
+      true,
+    );
+  }
+  const normalizedPhone = fields.phone.replace(/\D/g, "");
+  const phoneLimit = checkRateLimit(
+    "booking-phone",
+    normalizedPhone,
+    5,
+    15 * 60 * 1000,
+  );
+  if (!phoneLimit.ok) {
+    return fail(
+      `Too many reservations for this phone number. Please wait ${phoneLimit.retryAfterSeconds} seconds and try again.`,
+      undefined,
+      true,
+    );
+  }
+
+  const parsedReceipt = directReceiptSchema.safeParse({
+    receiptPath: String(formData.get("receiptPath") ?? ""),
+    receiptMime: String(formData.get("receiptMime") ?? ""),
+    receiptProof: String(formData.get("receiptProof") ?? ""),
+  });
+
+  if (!parsedReceipt.success) {
     return fail("Attach your payment receipt.", {
       receipt: "Attach a clear photo or PDF of your payment receipt.",
     });
   }
-  const receipt = await inspectReceiptFile(receiptEntry);
-  if (!receipt.ok) {
-    return fail(receipt.error, { receipt: receipt.error });
+
+  const { receiptPath, receiptMime, receiptProof } = parsedReceipt.data;
+  if (!verifyReceiptProof(receiptPath, receiptMime, receiptProof)) {
+    return fail(
+      "Your receipt upload expired or could not be verified. Please attach your receipt and submit again.",
+      { receipt: "Receipt upload expired or invalid. Please try again." },
+      true,
+    );
   }
 
   if (!isSupabaseConfigured()) {
     return fail(
       "Online reservations are not open yet. Please try again shortly or contact the organizer.",
+      undefined,
+      true,
     );
   }
 
   const supabase = getAdminSupabase();
+  const cleanupReceipt = async () => {
+    await supabase.storage.from(RECEIPTS_BUCKET).remove([receiptPath]);
+  };
+
+  // Verify the file uploaded directly to Supabase Storage via 32-byte range check.
+  const storedCheck = await inspectStoredReceipt(receiptPath, receiptMime);
+  if (!storedCheck.ok) {
+    await cleanupReceipt();
+    return fail(storedCheck.error, { receipt: storedCheck.error });
+  }
 
   // ---- Server-side price + availability validation -------------------------
   // The browser only sends a ticket slug; the amount is always derived here
@@ -86,9 +174,15 @@ export async function submitBooking(
 
   if (ticketError) {
     console.error("submitBooking ticket lookup:", ticketError.message);
-    return fail("We couldn't prepare your reservation. Please try again.");
+    await cleanupReceipt();
+    return fail(
+      "We couldn't prepare your reservation. Please try again.",
+      undefined,
+      true,
+    );
   }
   if (!ticket) {
+    await cleanupReceipt();
     return fail("That ticket category is no longer available.", {
       ticketSlug: "This ticket category is no longer available.",
     });
@@ -105,6 +199,7 @@ export async function submitBooking(
     new Date(),
   );
   if (!availability.available) {
+    await cleanupReceipt();
     return fail(
       "This ticket category is not open for registration right now. Please choose another category.",
       { ticketSlug: "Not open for registration right now." },
@@ -118,35 +213,19 @@ export async function submitBooking(
     .maybeSingle();
   if (settingsError) {
     console.error("submitBooking settings lookup:", settingsError.message);
-    return fail("We couldn't prepare your reservation. Please try again.");
+    await cleanupReceipt();
+    return fail(
+      "We couldn't prepare your reservation. Please try again.",
+      undefined,
+      true,
+    );
   }
   if (settings && settings.sales_enabled === false) {
+    await cleanupReceipt();
     return fail("Ticket sales are currently paused. Please try again later.");
   }
 
   const totalEtb: number = ticket.price_etb * fields.quantity;
-
-  // ---- Store the receipt in the PRIVATE Supabase Storage bucket ------------
-  const receiptPath = `${new Date().getUTCFullYear()}/${randomUUID()}.${receipt.extension}`;
-  const { error: uploadError } = await supabase.storage
-    .from(RECEIPTS_BUCKET)
-    .upload(receiptPath, receipt.bytes, {
-      contentType: receipt.mime,
-      cacheControl: "3600",
-      upsert: false,
-    });
-
-  if (uploadError) {
-    console.error("submitBooking receipt upload:", uploadError.message);
-    return fail(
-      "We couldn't store your receipt. Please check the file and try again.",
-      { receipt: "Upload failed. Please try again." },
-    );
-  }
-
-  const cleanupReceipt = async () => {
-    await supabase.storage.from(RECEIPTS_BUCKET).remove([receiptPath]);
-  };
 
   // ---- Create booking (unique reference + access token) --------------------
   let bookingId: string | null = null;
@@ -169,6 +248,7 @@ export async function submitBooking(
         unit_price_etb: ticket.price_etb,
         quantity: fields.quantity,
         total_etb: totalEtb,
+        attendee_names: fields.attendeeNames,
         status: "pending_verification",
       })
       .select("id")
@@ -188,7 +268,11 @@ export async function submitBooking(
 
   if (!bookingId) {
     await cleanupReceipt();
-    return fail("We couldn't create your reservation. Please try again.");
+    return fail(
+      "We couldn't create your reservation. Please try again.",
+      undefined,
+      true,
+    );
   }
 
   // ---- Create the pending payment record -----------------------------------
@@ -198,7 +282,7 @@ export async function submitBooking(
     amount_etb: totalEtb,
     transaction_reference: fields.transactionReference,
     receipt_path: receiptPath,
-    receipt_mime: receipt.mime,
+    receipt_mime: storedCheck.mime,
     status: "pending",
   });
 
@@ -217,7 +301,11 @@ export async function submitBooking(
         },
       );
     }
-    return fail("We couldn't record your payment. Please try again.");
+    return fail(
+      "We couldn't record your payment. Please try again.",
+      undefined,
+      true,
+    );
   }
 
   return { ok: true, reference, token: accessToken };

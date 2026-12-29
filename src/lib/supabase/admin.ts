@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseEnv } from "./config";
+import { getSupabaseServiceRoleKey } from "./server-config";
 
 let cached: SupabaseClient | null = null;
 
@@ -11,7 +12,8 @@ let cached: SupabaseClient | null = null;
  */
 export function getAdminSupabase(): SupabaseClient {
   if (cached) return cached;
-  const { url, serviceRoleKey } = getSupabaseEnv();
+  const { url } = getSupabaseEnv();
+  const serviceRoleKey = getSupabaseServiceRoleKey();
   if (!url || !serviceRoleKey) {
     throw new Error("Supabase admin credentials are not configured.");
   }

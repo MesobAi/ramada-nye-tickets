@@ -4,9 +4,15 @@ import {
   receiptExtensionFor,
   type AllowedReceiptMime,
 } from "./receipts";
+import { getAdminSupabase } from "./supabase/admin";
+import { RECEIPTS_BUCKET } from "./supabase/config";
 
 export type ReceiptCheck =
   | { ok: true; mime: AllowedReceiptMime; extension: string; bytes: Uint8Array }
+  | { ok: false; error: string };
+
+export type StoredReceiptCheck =
+  | { ok: true; mime: AllowedReceiptMime; size: number }
   | { ok: false; error: string };
 
 /**
@@ -77,4 +83,93 @@ export async function inspectReceiptFile(file: File): Promise<ReceiptCheck> {
     };
   }
   return { ok: true, mime, extension: receiptExtensionFor(mime), bytes: buffer };
+}
+
+/**
+ * Verifies a receipt that was uploaded directly from the browser to the
+ * private Supabase Storage bucket using only a 32-byte HTTP Range fetch,
+ * checking both true file size (via Content-Range) and magic bytes.
+ */
+export async function inspectStoredReceipt(
+  path: string,
+  expectedMime: AllowedReceiptMime,
+): Promise<StoredReceiptCheck> {
+  const supabase = getAdminSupabase();
+  const { data, error } = await supabase.storage
+    .from(RECEIPTS_BUCKET)
+    .createSignedUrl(path, 60);
+
+  if (error || !data?.signedUrl) {
+    return {
+      ok: false,
+      error: "We couldn't verify your uploaded receipt. Please attach it again.",
+    };
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(data.signedUrl, {
+      headers: { Range: "bytes=0-31" },
+      cache: "no-store",
+    });
+  } catch (err) {
+    console.error("inspectStoredReceipt fetch:", err);
+    return {
+      ok: false,
+      error: "We couldn't verify your uploaded receipt. Please try again.",
+    };
+  }
+
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: "Uploaded receipt could not be found. Please attach your receipt and try again.",
+    };
+  }
+
+  let totalSize: number | null = null;
+  if (res.status === 206) {
+    const contentRange = res.headers.get("content-range") ?? "";
+    const match = /^bytes\s+\d+-\d+\/(\d+)$/i.exec(contentRange.trim());
+    if (match) {
+      totalSize = Number(match[1]);
+    }
+  } else {
+    const contentLength = res.headers.get("content-length");
+    if (contentLength) {
+      const parsedLength = Number(contentLength);
+      if (Number.isFinite(parsedLength)) {
+        if (parsedLength > MAX_RECEIPT_BYTES) {
+          return {
+            ok: false,
+            error: "Receipt is too large. The maximum size is 5 MB.",
+          };
+        }
+        totalSize = parsedLength;
+      }
+    }
+  }
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (totalSize === null) totalSize = bytes.length;
+
+  if (totalSize <= 0) {
+    return { ok: false, error: "Attach your payment receipt (image or PDF)." };
+  }
+  if (totalSize > MAX_RECEIPT_BYTES) {
+    return {
+      ok: false,
+      error: "Receipt is too large. The maximum size is 5 MB.",
+    };
+  }
+
+  const detectedMime = detectReceiptMime(bytes);
+  if (!detectedMime || detectedMime !== expectedMime) {
+    return {
+      ok: false,
+      error: "Receipt must be a JPEG, PNG or WebP image, or a PDF file.",
+    };
+  }
+
+  return { ok: true, mime: detectedMime, size: totalSize };
 }

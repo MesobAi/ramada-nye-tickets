@@ -1,23 +1,20 @@
-import { QrCode, ReceiptText, Ticket } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
-    number: "01",
-    icon: Ticket,
-    title: "Choose your ticket",
-    text: "Pick a category and quantity, then share the name, phone number and email for the reservation.",
+    number: "1",
+    title: "Choose 1 or 2 people",
+    text: "Pick 1 or 2 people, then share your contact details and each attendee's name.",
   },
   {
-    number: "02",
-    icon: ReceiptText,
-    title: "Pay & upload your receipt",
+    number: "2",
+    title: "Pay and upload your receipt",
     text: "Pay through CBE or Telebirr using the instructions shown, then submit your transaction reference and payment receipt.",
   },
   {
-    number: "03",
-    icon: QrCode,
-    title: "Get verified, get your QR ticket",
-    text: "Our team checks every payment personally. Once approved, your digital ticket with a unique QR code appears on your booking page.",
+    number: "3",
+    title: "Get verified, get your entrance cards",
+    text: "Our team checks every payment personally. Once approved, each attendee receives a unique entrance card with a QR code.",
   },
 ] as const;
 
@@ -26,56 +23,65 @@ export function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-heading"
-      className="relative scroll-mt-24 py-24 sm:py-28"
+      className="scroll-mt-24 bg-background py-14 sm:py-16"
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="glass-card relative overflow-hidden rounded-[2.25rem] px-6 py-14 sm:px-12 sm:py-16 lg:px-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-0 size-80 rounded-full bg-gold/[0.09] blur-3xl"
-          />
-          <div className="relative mx-auto max-w-2xl text-center">
-            <p className="eyebrow">How It Works</p>
-            <h2
-              id="how-heading"
-              className="mt-5 font-display text-4xl leading-[1.05] font-medium text-foreground sm:text-5xl"
-            >
-              From reservation to{" "}
-              <span className="text-gold-gradient italic">QR ticket.</span>
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-              Three simple steps. No ticket is issued until a member of the
-              team has verified your payment.
-            </p>
-          </div>
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl text-left">
+          <h2
+            id="how-heading"
+            className="text-3xl font-semibold tracking-tight text-heading"
+          >
+            How it works
+          </h2>
+          <p className="mt-2 text-base leading-relaxed text-muted-foreground">
+            Three simple steps. No entrance card is issued until our team has
+            verified your payment.
+          </p>
+        </div>
 
-          <ol className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map(({ number, icon: Icon, title, text }, index) => (
-              <li key={number} className="relative text-center md:text-left">
-                <div className="flex items-center justify-center gap-4 md:justify-start">
-                  <span className="relative flex size-14 shrink-0 items-center justify-center rounded-full border border-gold/35 bg-gold/[0.07] text-gold">
-                    <Icon className="size-6" aria-hidden="true" />
-                  </span>
-                  <span className="text-gold-gradient font-display text-5xl leading-none font-semibold">
+        <ol className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
+          {STEPS.map(({ number, title, text }, index) => {
+            const hasNext = index < STEPS.length - 1;
+            return (
+              <li
+                key={number}
+                className="relative flex items-start gap-4 md:flex-col md:gap-4"
+              >
+                {/* Vertical connector on mobile */}
+                {hasNext && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-11 -bottom-8 left-5 w-0.5 -translate-x-1/2 bg-primary/25 md:hidden"
+                  />
+                )}
+
+                {/* Numbered circle + horizontal connector on desktop */}
+                <div className="flex shrink-0 items-center md:w-full md:gap-3">
+                  <span className="relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-warm-sm">
                     {number}
                   </span>
-                  {index < STEPS.length - 1 && (
+                  {hasNext && (
                     <span
                       aria-hidden="true"
-                      className="hairline-gold absolute top-7 left-16 hidden h-px flex-1 md:block md:w-[calc(100%-5rem)]"
+                      className={cn(
+                        "hidden h-0.5 flex-1 bg-primary/25 md:block md:-mr-8",
+                      )}
                     />
                   )}
                 </div>
-                <h3 className="mt-6 font-display text-2xl font-medium text-foreground">
-                  {title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  {text}
-                </p>
+
+                <div className="min-w-0 flex-1 pt-1 md:pt-0">
+                  <h3 className="text-lg font-semibold text-heading">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {text}
+                  </p>
+                </div>
               </li>
-            ))}
-          </ol>
-        </div>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

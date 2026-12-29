@@ -1,147 +1,101 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  Clock3,
-  MapPin,
-} from "lucide-react";
+import Image from "next/image";
+import { Calendar, Clock3, MapPin } from "lucide-react";
+import { Countdown } from "@/components/site/countdown";
 import { Button } from "@/components/ui/button";
+import { PLACEHOLDER_ASSETS } from "@/lib/assets";
 import { EVENT_DEFAULTS, formatEventTime } from "@/lib/event";
 
-const ACTIVITIES = [
-  { label: "Food", icon: "UtensilsCrossed" },
-  { label: "Drinks", icon: "Wine" },
-  { label: "DJ", icon: "Disc3" },
-] as const;
+export function Hero({ hasPoster = false }: { hasPoster?: boolean }) {
+  const posterSrc = hasPoster ? "/poster.jpg" : PLACEHOLDER_ASSETS.poster;
 
-export function Hero({
-  posterUrl,
-}: {
-  posterUrl?: string;
-}) {
   return (
     <section
-      id="top"
       aria-labelledby="hero-heading"
-      className="relative isolate overflow-hidden"
+      className="mx-auto w-full max-w-6xl px-4 pt-5 pb-10 sm:px-6 sm:pt-7 sm:pb-14"
     >
-      {/* Copy */}
-      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 pt-16 pb-12 sm:px-8 sm:pt-24 sm:pb-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:pt-32 lg:pb-20">
-        <div className="text-center lg:text-left">
-          <p className="mb-4 text-sm font-semibold tracking-[0.2em] text-gold uppercase">
-            Talent Bridge Ethiopia presents
-          </p>
+      <div
+        id="top"
+        className="animate-fade-in relative overflow-hidden rounded-3xl bg-primary px-6 pt-10 pb-16 text-primary-foreground shadow-warm-lg sm:px-10 sm:pt-14 sm:pb-20 lg:px-14 lg:pt-16 lg:pb-24"
+      >
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
+          <div className="space-y-6 text-left">
+            <p className="inline-flex items-center rounded-full bg-primary-foreground/12 px-3.5 py-1 text-xs font-medium tracking-wide text-primary-foreground/95">
+              31 December 2026 · Addis Ababa
+            </p>
 
-          <h1
-            id="hero-heading"
-            className="mb-6 font-display font-medium tracking-[-0.02em] text-foreground"
-          >
-            New Year&#39;s Eve Celebration
-          </h1>
-
-          <p className="mb-8 max-w-xl text-base leading-relaxed text-muted-foreground">
-            {EVENT_DEFAULTS.description}
-          </p>
-
-          <div className="mb-8 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-            {ACTIVITIES.map(({ label }) => (
-              <span
-                key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/[0.06] px-4 py-1.5 text-[0.72rem] font-semibold tracking-[0.2em] text-foreground uppercase"
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-
-          <div className="mb-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button asChild variant="gold" size="xl" className="w-full sm:w-auto">
-              <a href="#booking">
-                Reserve Your Ticket
-                <ArrowRight aria-hidden="true" />
-              </a>
-            </Button>
-            <Button
-              asChild
-              variant="outlineGold"
-              size="xl"
-              className="w-full sm:w-auto"
+            <h1
+              id="hero-heading"
+              className="text-4xl leading-[1.03] font-semibold tracking-tight text-primary-foreground sm:text-5xl lg:text-7xl lg:tracking-[-0.03em]"
             >
-              <a href="#tickets">View Ticket Prices</a>
-            </Button>
+              {EVENT_DEFAULTS.name}
+            </h1>
+
+            <p className="max-w-lg text-base leading-relaxed text-primary-foreground/90 sm:text-lg">
+              Food, drinks, and live DJ music to ring in 2027 at Ramada Hotel.
+            </p>
+
+            <ul className="space-y-2.5 text-sm text-primary-foreground/90">
+              <li className="flex items-center gap-2.5">
+                <Calendar
+                  className="size-4 shrink-0 text-background"
+                  aria-hidden="true"
+                />
+                <span>Thursday, 31 December 2026</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Clock3
+                  className="size-4 shrink-0 text-background"
+                  aria-hidden="true"
+                />
+                <span>{formatEventTime()} – Midnight (12:00–6:00 local time)</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <MapPin
+                  className="size-4 shrink-0 text-background"
+                  aria-hidden="true"
+                />
+                <span>{EVENT_DEFAULTS.venue}</span>
+              </li>
+            </ul>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button
+                size="xl"
+                asChild
+                className="bg-background text-foreground shadow-warm hover:bg-background/95"
+              >
+                <a href="#booking">Reserve Your Ticket</a>
+              </Button>
+              <Button
+                size="xl"
+                variant="ghost"
+                asChild
+                className="text-primary-foreground hover:bg-primary-foreground/12 hover:text-primary-foreground"
+              >
+                <a href="#tickets">View Tickets</a>
+              </Button>
+            </div>
           </div>
 
-          <p className="mb-4 text-xs text-muted-foreground">
-            Digital QR ticket issued after your payment is verified
-          </p>
+          <div className="flex justify-center lg:justify-end">
+            <div className="w-full max-w-[280px] sm:max-w-[330px] lg:max-w-[360px]">
+              <Image
+                src={posterSrc}
+                alt="Official poster for the New Year's Eve Celebration at Ramada Hotel, Addis Ababa"
+                width={1080}
+                height={1350}
+                sizes="(max-width: 640px) 280px, (max-width: 1024px) 330px, 360px"
+                priority
+                className="h-auto w-full rotate-3 rounded-2xl object-cover shadow-warm-lg transition-transform duration-300 hover:rotate-1 motion-reduce:transition-none motion-reduce:hover:rotate-3"
+              />
+            </div>
+          </div>
         </div>
-
-        {/* Key facts — shown once, clearly */}
-        <dl className="mt-8 grid gap-4 border-t border-gold/15 pt-7 text-left sm:grid-cols-3">
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.06] text-gold">
-              <CalendarDays className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-                Date
-              </dt>
-              <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
-                31 December 2026
-              </dd>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.06] text-gold">
-              <Clock3 className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-                Time
-              </dt>
-              <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
-                {formatEventTime()} – 12:00 AM EAT
-              </dd>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/25 bg-gold/[0.06] text-gold">
-              <MapPin className="size-4" aria-hidden="true" />
-            </span>
-            <div>
-              <dt className="text-[0.62rem] font-semibold tracking-[0.24em] text-muted-foreground uppercase">
-                Venue
-              </dt>
-              <dd className="mt-1 text-sm leading-snug font-medium text-foreground">
-                Ramada Hotel, Addis Ababa
-              </dd>
-            </div>
-          </div>
-        </dl>
       </div>
 
-      {/* Poster — one image slot, no placeholder labels, no corner brackets, no glowing overlay */}
-      <div className="mt-12 sm:mt-16 lg:mt-20 relative mx-auto w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[430px]">
-        <div
-          aria-hidden="true"
-          className="absolute -inset-5 rounded-[2.5rem] border border-gold/15 bg-background/60"
-        />
-
-        <figure className="relative rounded-[2rem] bg-background p-2">
-          <div className="rounded-[1.55rem] overflow-hidden bg-background">
-            <img
-              src={posterUrl}
-              alt="Official poster for the New Year&#39;s Eve Celebration at Ramada Hotel, Addis Ababa"
-              width={900}
-              height={1200}
-              fetchPriority="high"
-              className="aspect-[3/4] w-full object-cover"
-            />
-          </div>
-
-          {/* No corner accent brackets — clean image slot only */}
-
-          {/* No glass card at bottom with day/month/year — removed per redesign */}
-        </figure>
+      {/* Slim countdown bar overlapping the hero's bottom edge */}
+      <div className="relative z-10 mx-auto -mt-8 max-w-3xl px-2 sm:-mt-9 sm:px-6">
+        <Countdown variant="bar" />
       </div>
     </section>
   );

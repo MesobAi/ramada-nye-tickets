@@ -34,10 +34,23 @@ export async function proxy(request: NextRequest) {
 
   // Do not run code between createServerClient and getUser(); it refreshes
   // the session and writes rotated cookies onto the response.
+  let hasUser = false;
   try {
-    await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    hasUser = Boolean(user);
   } catch (error) {
     console.error("proxy auth refresh:", error);
+  }
+
+  // Fast-path unauthenticated requests to /admin/login; AdminPage and every
+  // admin server action still verify active admin_users role on the server.
+  if (!hasUser && request.nextUrl.pathname !== "/admin/login") {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/admin/login";
+    loginUrl.search = "";
+    return NextResponse.redirect(loginUrl);
   }
 
   return response;

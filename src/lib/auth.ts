@@ -1,71 +1,75 @@
 import "server-only";
-import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getAdminSupabase } from "./supabase/admin";
-import { isSupabaseConfigured } from "./supabase/config";
+import { isSupabaseConfigured } from "./supabase/server-config";
 import { createSupabaseServerClient } from "./supabase/server";
 
-export type AdminRole = "owner" | "admin";
-
 export type AdminSession = {
-  userId: string;
+  id: string;
   email: string;
-  fullName: string | null;
-  role: AdminRole;
+  fullName: string;
+  role: "owner" | "admin";
 };
 
 /**
- * Resolves the signed-in Supabase user and confirms they are an active row in
- * public.admin_users. The auth user alone is not enough: every admin page and
- * server action must go through this check.
+ * Verifies the signed-in Supabase user cookie against `admin_users.is_active`.
+ * Never trusts client state and never auto-creates admin rows.
  */
-export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
+export async function getCurrentAdmin(): Promise<AdminSession | null> {
   if (!isSupabaseConfigured()) return null;
 
   try {
     const supabase = await createSupabaseServerClient();
     const {
       data: { user },
-      error: userError,
+      error: authError,
     } = await supabase.auth.getUser();
-    if (userError || !user) return null;
+    if (authError || !user) return null;
 
     const { data: admin, error: adminError } = await getAdminSupabase()
       .from("admin_users")
-      .select("email, full_name, role, is_active")
+      .select("id, email, full_name, role, is_active")
       .eq("id", user.id)
+      .in("role", ["owner", "admin"])
       .maybeSingle();
 
-    if (adminError) {
-      console.error("getAdminSession admin lookup:", adminError.message);
+    if (
+      adminError ||
+      !admin ||
+      !admin.is_active ||
+      (admin.role !== "owner" && admin.role !== "admin")
+    ) {
       return null;
     }
-    if (!admin || !admin.is_active) return null;
 
     return {
-      userId: user.id,
+      id: admin.id,
       email: admin.email,
-      fullName: admin.full_name ?? null,
-      role: admin.role as AdminRole,
+      fullName: admin.full_name || admin.email.split("@")[0] || "Admin",
+      role: admin.role === "owner" ? "owner" : "admin",
     };
   } catch (error) {
-    console.error("getAdminSession failed:", error);
+    console.error("getCurrentAdmin:", error);
     return null;
   }
-});
-
-/** Page guard: redirects to the login screen when not an active admin. */
-export async function requireAdmin(): Promise<AdminSession> {
-  const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
-  return session;
 }
 
-/** Server Action guard: throws a safe error message when not an active admin. */
-export async function assertAdmin(): Promise<AdminSession> {
-  const session = await getAdminSession();
-  if (!session) {
+export async function isAdmin(): Promise<boolean> {
+  return Boolean(await getCurrentAdmin());
+}
+
+export async function requireAdmin(): Promise<AdminSession> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
     throw new Error("UNAUTHORIZED");
   }
-  return session;
+  return admin;
+}
+
+export async function requireAdminPage(): Promise<AdminSession> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    redirect("/admin/login");
+  }
+  return admin;
 }

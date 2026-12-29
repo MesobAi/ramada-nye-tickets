@@ -1,130 +1,49 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { Menu, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetTrigger,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-  SheetClose,
-} from "@/components/ui/sheet";
 
-export function SiteHeader() {
-  const [open, setOpen] = useState(false);
-
+export function SiteHeader({
+  showMenu = false,
+}: {
+  logoUrl?: string;
+  showMenu?: boolean;
+}) {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 transition-all duration-500">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+    <header className="sticky top-3 z-40 mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <div className="flex h-14 items-center justify-between gap-3 rounded-full bg-card/95 px-4 shadow-warm backdrop-blur-md sm:h-16 sm:px-6">
         <Link
           href="/"
-          className="text-lg font-semibold tracking-wide text-foreground"
-          aria-label="Talent Bridge Ethiopia — New Year&#39;s Eve home"
+          className="flex min-w-0 items-center gap-3 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          Talent Bridge Ethiopia
+          <img
+            src="/ramada-logo.png"
+            alt="Ramada by Wyndham"
+            className="h-7 w-auto shrink-0 object-contain sm:h-8"
+          />
+          <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground sm:inline">
+            Talent Bridge Ethiopia
+          </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-9">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="text-[0.78rem] font-medium tracking-[0.18em] text-foreground/75 uppercase transition-colors hover:text-gold"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="gold"
-            size="lg"
-            className="hidden rounded-full px-6 text-[0.78rem] font-semibold tracking-[0.14em] uppercase sm:inline-flex"
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-2 sm:gap-5">
+          <a
+            href="#tickets"
+            className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-heading sm:inline"
           >
-            <a href="#booking">
-              Reserve Tickets
-              <Ticket aria-hidden="true" />
+            Tickets
+          </a>
+          {showMenu && (
+            <a
+              href="#menu"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-heading"
+            >
+              Menu
             </a>
+          )}
+          <Button size="default" asChild>
+            <a href="#booking">Reserve</a>
           </Button>
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="outlineGold"
-                size="icon-lg"
-                className="rounded-full lg:hidden"
-                aria-label="Open navigation menu"
-              >
-                <Menu aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[86vw] max-w-sm border-gold/15 bg-background p-7">
-              <SheetHeader className="p-0 text-left">
-                <SheetTitle className="font-display text-3xl font-medium text-foreground">
-                  New Year&#39;s Eve Celebration
-                </SheetTitle>
-                <SheetDescription className="text-sm text-muted-foreground">
-                  Ramada Hotel, Addis Ababa · 31 December 2026
-                </SheetDescription>
-              </SheetHeader>
-
-              <nav aria-label="Mobile" className="mt-4">
-                <ul className="flex flex-col">
-                  {NAV_LINKS.map((link) => (
-                    <li key={link.href} className="border-b border-gold/10">
-                      <SheetClose asChild>
-                        <a
-                          href={link.href}
-                          className="flex items-center justify-between py-4 font-display text-2xl text-foreground/90 transition-colors hover:text-gold"
-                        >
-                          {link.label}
-                          <span aria-hidden="true" className="text-gold/60">
-                            →
-                          </span>
-                        </a>
-                      </SheetClose>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
-              <div className="mt-auto space-y-4 pt-6">
-                <SheetClose asChild>
-                  <Button
-                    asChild
-                    variant="gold"
-                    size="xl"
-                    className="w-full sm:w-auto"
-                  >
-                    <a href="#booking">
-                      Reserve Tickets
-                      <Ticket aria-hidden="true" />
-                    </a>
-                  </Button>
-                </SheetClose>
-                <p className="text-center text-xs leading-relaxed text-muted-foreground">
-                  Food, drinks &amp; DJ · 6:00 PM until midnight
-                </p>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
+        </nav>
       </div>
     </header>
   );
 }
-
-const NAV_LINKS = [
-  { href: "#details", label: "The Evening" },
-  { href: "#tickets", label: "Tickets" },
-  { href: "#how-it-works", label: "How It Works" },
-] as const;

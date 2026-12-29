@@ -7,7 +7,13 @@ export const PAYMENT_METHODS: [PaymentMethodId, ...PaymentMethodId[]] = [
   "telebirr",
 ];
 
-export const bookingFieldsSchema = z.object({
+export const attendeeNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Please enter the attendee's full name.")
+  .max(100, "Attendee name is too long.");
+
+const baseBookingFieldsSchema = z.object({
   fullName: z
     .string()
     .trim()
@@ -38,8 +44,12 @@ export const bookingFieldsSchema = z.object({
   quantity: z.coerce
     .number()
     .int("Quantity must be a whole number.")
-    .min(1, "Choose at least one ticket.")
-    .max(MAX_TICKETS_PER_BOOKING, `A single reservation can include at most ${MAX_TICKETS_PER_BOOKING} tickets.`),
+    .min(1, "Choose 1 or 2 attendees.")
+    .max(MAX_TICKETS_PER_BOOKING, `A single reservation can include at most ${MAX_TICKETS_PER_BOOKING} attendees.`),
+  attendeeNames: z
+    .array(attendeeNameSchema)
+    .min(1, "Enter each attendee's name.")
+    .max(MAX_TICKETS_PER_BOOKING, `At most ${MAX_TICKETS_PER_BOOKING} attendees per booking.`),
   paymentMethod: z.enum(PAYMENT_METHODS, {
     error: "Choose CBE or Telebirr.",
   }),
@@ -51,6 +61,16 @@ export const bookingFieldsSchema = z.object({
     .regex(/^[A-Za-z0-9][A-Za-z0-9\-_/.#\s]*$/, "Transaction reference contains invalid characters."),
 });
 
+export const bookingFieldsSchema = baseBookingFieldsSchema.superRefine((data, ctx) => {
+  if (data.attendeeNames.length !== data.quantity) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["attendeeNames"],
+      message: "Provide a full name for each attendee.",
+    });
+  }
+});
+
 export type BookingFields = z.infer<typeof bookingFieldsSchema>;
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
@@ -60,7 +80,10 @@ export function flattenFieldErrors<T>(
 ): FieldErrors<T> {
   const errors: FieldErrors<T> = {};
   for (const issue of issues) {
-    const key = issue.path[0];
+    const key =
+      issue.path[0] === "attendeeNames" && typeof issue.path[1] === "number"
+        ? `attendeeName_${issue.path[1]}`
+        : issue.path[0];
     if (typeof key === "string" && !(key in errors)) {
       errors[key as keyof T] = issue.message;
     }
@@ -77,25 +100,26 @@ export function validateBookingFields(
   return flattenFieldErrors<BookingFields>(parsed.error.issues);
 }
 
-/** Step 2: customer details. */
+/** Step 2: customer details + attendee names. */
 export function validateCustomerDetails(
-  fields: Pick<BookingFields, "fullName" | "email" | "phone">,
-): FieldErrors<BookingFields> {
-  const schema = bookingFieldsSchema.pick({
+  fields: Pick<BookingFields, "fullName" | "email" | "phone" | "attendeeNames">,
+): Record<string, string | undefined> {
+  const schema = baseBookingFieldsSchema.pick({
     fullName: true,
     email: true,
     phone: true,
+    attendeeNames: true,
   });
   const parsed = schema.safeParse(fields);
   if (parsed.success) return {};
-  return flattenFieldErrors<BookingFields>(parsed.error.issues);
+  return flattenFieldErrors<Record<string, string>>(parsed.error.issues);
 }
 
 /** Step 3: payment method + transaction reference (receipt checked separately). */
 export function validatePaymentStep(
   fields: Pick<BookingFields, "paymentMethod" | "transactionReference">,
 ): FieldErrors<BookingFields> {
-  const schema = bookingFieldsSchema.pick({
+  const schema = baseBookingFieldsSchema.pick({
     paymentMethod: true,
     transactionReference: true,
   });

@@ -1,4 +1,3 @@
-import { PLACEHOLDER_ASSETS } from "./assets";
 import { PAYMENT_DEFAULTS, type PaymentMethodId } from "./event";
 
 export type PaymentMethodConfig = {
@@ -8,7 +7,7 @@ export type PaymentMethodConfig = {
   accountName: string;
   accountNumber: string;
   instructions: string;
-  qrUrl: string;
+  qrUrl: string | null;
 };
 
 export type PaymentConfig = {
@@ -16,11 +15,6 @@ export type PaymentConfig = {
   telebirr: PaymentMethodConfig;
 };
 
-/**
- * Fallback payment instructions. When Supabase is configured these are
- * replaced by the admin-managed values in event_settings (QR URLs come from
- * the EdgeStore public image bucket; placeholders are shown until uploaded).
- */
 export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   cbe: {
     id: "cbe",
@@ -29,7 +23,7 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
     accountName: PAYMENT_DEFAULTS.cbe.accountName,
     accountNumber: PAYMENT_DEFAULTS.cbe.accountNumber,
     instructions: PAYMENT_DEFAULTS.cbe.instructions,
-    qrUrl: PLACEHOLDER_ASSETS.cbeQr,
+    qrUrl: null,
   },
   telebirr: {
     id: "telebirr",
@@ -38,6 +32,6 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
     accountName: PAYMENT_DEFAULTS.telebirr.accountName,
     accountNumber: PAYMENT_DEFAULTS.telebirr.accountNumber,
     instructions: PAYMENT_DEFAULTS.telebirr.instructions,
-    qrUrl: PLACEHOLDER_ASSETS.telebirrQr,
+    qrUrl: null,
   },
 };

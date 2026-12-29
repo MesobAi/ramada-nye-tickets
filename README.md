@@ -29,6 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Admin Setup
+
+- The admin owner account is `Rediettilh159@gmail.com` (`role: 'owner'` in `public.admin_users`).
+- Never store or commit an admin password in code or git.
+- To set or reset the password in Supabase Cloud:
+  1. Open **Supabase Dashboard → Authentication → Users**.
+  2. Locate `Rediettilh159@gmail.com`, open its menu (`...`), and either click **Send password recovery** or set a new password directly.
+  3. Alternatively, set `SEED_ADMIN_PASSWORD` temporarily in your untracked `.env.local` and run `npm run seed:admin`.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

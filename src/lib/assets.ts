@@ -8,7 +8,7 @@ export const PLACEHOLDER_ASSETS = {
   poster: "/assets/placeholders/poster-placeholder.svg",
   telebirrQr: "/assets/placeholders/telebirr-qr-placeholder.svg",
   cbeQr: "/assets/placeholders/cbe-qr-placeholder.svg",
-  logo: "/assets/placeholders/ramada-logo-placeholder.svg",
+  logo: "/ramada-logo.png",
   gallery: [
     {
       src: "/assets/placeholders/gallery-1.svg",

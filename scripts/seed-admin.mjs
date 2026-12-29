@@ -46,6 +46,17 @@ async function findUserByEmail(targetEmail) {
   return null;
 }
 
+const LEGACY_ADMIN_EMAIL = "owner@ramada.local";
+const legacy = await findUserByEmail(LEGACY_ADMIN_EMAIL);
+if (legacy && legacy.email?.toLowerCase() !== email) {
+  await supabase.from("admin_users").delete().eq("id", legacy.id);
+  const { error: delErr } = await supabase.auth.admin.deleteUser(legacy.id);
+  if (delErr) {
+    fail(`Could not remove legacy admin user ${LEGACY_ADMIN_EMAIL}: ${delErr.message}`);
+  }
+  console.log(`• Removed legacy admin user ${LEGACY_ADMIN_EMAIL}`);
+}
+
 const existing = await findUserByEmail(email);
 let userId;
 

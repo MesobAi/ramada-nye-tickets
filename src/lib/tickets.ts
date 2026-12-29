@@ -1,6 +1,6 @@
 import { TICKET_TYPE_DEFAULTS } from "./event";
 
-export const MAX_TICKETS_PER_BOOKING = 10;
+export const MAX_TICKETS_PER_BOOKING = 2;
 
 /** Ticket category shape exposed to the public site. */
 export type PublicTicketType = {

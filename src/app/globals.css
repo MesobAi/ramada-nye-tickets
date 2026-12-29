@@ -2,18 +2,54 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+:root {
+  --background: #E7C873;
+  --foreground: #1F1208;
+  --card: #FBF0D5;
+  --card-foreground: #1F1208;
+  --popover: #FBF0D5;
+  --popover-foreground: #1F1208;
+  --primary: #7A0E1E;
+  --primary-foreground: #FBF0D5;
+  --heading: #7A0E1E;
+  --secondary: #F3E3BD;
+  --secondary-foreground: #1F1208;
+  --muted: #DEC06B;
+  --muted-foreground: #4A321F;
+  --accent: #F0DFB5;
+  --accent-foreground: #1F1208;
+  --destructive: #7A0E1E;
+  --destructive-foreground: #FBF0D5;
+  --border: #C4A24E;
+  --input: #C4A24E;
+  --ring: #7A0E1E;
+  --radius: 0.75rem;
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-manrope);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-cormorant);
-  --font-heading: var(--font-cormorant);
-  --color-gold: var(--gold);
-  --color-champagne: var(--champagne);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-heading: var(--heading);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
   --color-ring: var(--ring);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -22,131 +58,79 @@
 
 @layer base {
   * {
-    @apply border outline-ring/50;
+    @apply border-border outline-ring/50;
   }
+
   html {
-    @apply font-sans;
     scroll-behavior: smooth;
-    -webkit-tap-highlight-color: transparent;
   }
+
   body {
-    @apply bg-background text-foreground antialiased;
-    text-rendering: optimizeLegibility;
+    @apply bg-background text-foreground font-sans;
   }
-  ::selection {
-    background: rgb(201 163 93 / 0.35);
-    color: #fffaf0;
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--heading);
   }
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply font-display;
-    letter-spacing: -0.01em;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  :focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @layer utilities {
-  /* Solid gold text — dark on gold, no gradients */
-  .text-gold {
-    color: var(--gold);
+  .shadow-warm-sm {
+    box-shadow:
+      0 4px 14px -2px rgb(31 18 8 / 0.08),
+      0 2px 6px -2px rgb(31 18 8 / 0.05);
   }
 
-  .text-champagne {
-    color: var(--champagne);
+  .shadow-warm {
+    box-shadow:
+      0 12px 30px -6px rgb(31 18 8 / 0.12),
+      0 4px 12px -4px rgb(31 18 8 / 0.06);
   }
 
-  /* Hairline rule in gold */
-  .hairline-gold {
-    border-top: 1px solid var(--gold);
-    border-bottom: 1px solid var(--gold);
+  .shadow-warm-lg {
+    box-shadow:
+      0 22px 46px -12px rgb(31 18 8 / 0.18),
+      0 8px 20px -6px rgb(31 18 8 / 0.08);
   }
 
-  /* Solid gold button */
-  .btn-gold {
-    @apply inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold tracking-[0.14em] uppercase transition-colors;
-    border: 1px solid var(--gold);
-    background: var(--gold);
-    color: #0b0b0c;
-  }
-  .btn-gold:hover {
-    @apply border-gold/80;
-  }
-  .btn-gold:focus-visible {
-    @apply outline-none ring-2 ring-gold;
+  .animate-fade-in {
+    animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Outline button */
-  .btn-outline-gold {
-    @apply inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold tracking-[0.14em] uppercase transition-colors;
-    border: 1px solid var(--gold);
-    background: transparent;
-    color: var(--gold);
-  }
-  .btn-outline-gold:hover {
-    @apply border-gold/80;
-  }
-  .btn-outline-gold:focus-visible {
-    @apply outline-none ring-2 ring-gold;
+  .hover-lift {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Muted text */
-  .text-muted {
-    color: var(--muted-foreground);
-  }
-
-  .text-secondary {
-    color: var(--secondary-foreground);
-  }
-
-  /* Tabular numbers */
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Reduced-motion */
-  @media (prefers-reduced-motion: reduce) {
-    .btn-gold,
-    .btn-outline-gold {
-      transition: none !important;
-    }
+  .hover-lift:hover {
+    transform: translateY(-3px);
   }
 }
 
-@layer base {
-  @supports selector(::-webkit-scrollbar) {
-    @media (pointer: fine) {
-      ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #0a0a0c;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #2a251c;
-        border-radius: 999px;
-        border: 2px solid #0a0a0c;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #4a3c22;
-      }
-    }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in {
+    animation: none;
+  }
+
+  .hover-lift,
+  .hover-lift:hover {
+    transition: none;
+    transform: none;
   }
 }

@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
  * on the client.
  */
 function createClock(tickMs: number) {
-  const pollMs = tickMs <= 1000 ? 200 : 5000;
+  const pollMs = tickMs <= 1000 ? 1000 : 30_000;
 
   const subscribe = (onStoreChange: () => void) => {
     const id = window.setInterval(onStoreChange, pollMs);
