@@ -6,10 +6,12 @@
 
 export const EVENT_TIMEZONE = "Africa/Addis_Ababa";
 
-/** 12:00 LT (Ethiopian time) = 6:00 PM EAT. */
-export const EVENT_STARTS_AT = "2026-12-31T18:00:00+03:00";
-/** Ends at midnight EAT as January 1, 2027 begins. */
-export const EVENT_ENDS_AT = "2027-01-01T00:00:00+03:00";
+/** 12:00 LT (Ethiopian time) = 6:00 PM EAT on Sunday, 3 January 2027. */
+export const EVENT_STARTS_AT = "2027-01-03T18:00:00+03:00";
+/** Ends at midnight EAT as Monday, 4 January 2027 begins. */
+export const EVENT_ENDS_AT = "2027-01-04T00:00:00+03:00";
+/** Late registration opens at 00:00 EAT on Sunday, 3 January 2027. */
+export const LATE_REGISTRATION_STARTS_AT = "2027-01-03T00:00:00+03:00";
 
 export const EVENT_DEFAULTS = {
   name: "New Year's Eve Celebration",
@@ -90,13 +92,13 @@ export const TICKET_TYPE_DEFAULTS: TicketTypeSeed[] = [
   {
     slug: "late",
     name: "Late Registration",
-    description: "Late registration applies on December 31, 2026.",
+    description: `Late registration applies on ${formatEventLongDate(LATE_REGISTRATION_STARTS_AT)}.`,
     priceEtb: 5000,
-    // Applies on December 31, 2026 (00:00 EAT) through the end of the event.
-    salesStartAt: "2026-12-31T00:00:00+03:00",
+    // Applies on 3 January 2027 (00:00 EAT) through the end of the event.
+    salesStartAt: LATE_REGISTRATION_STARTS_AT,
     salesEndAt: EVENT_ENDS_AT,
     sortOrder: 3,
-    note: "Available December 31",
+    note: `Available ${formatEventMonthDay(LATE_REGISTRATION_STARTS_AT)}`,
   },
   {
     slug: "vip",
@@ -142,6 +144,7 @@ export function formatEtb(amount: number): string {
   return `${new Intl.NumberFormat("en-US").format(amount)} ETB`;
 }
 
+/** e.g. "Sunday, 3 January 2027" */
 export function formatEventDate(date: Date | string = EVENT_STARTS_AT): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: EVENT_TIMEZONE,
@@ -149,6 +152,25 @@ export function formatEventDate(date: Date | string = EVENT_STARTS_AT): string {
     day: "numeric",
     month: "long",
     year: "numeric",
+  }).format(new Date(date));
+}
+
+/** e.g. "3 January 2027" */
+export function formatEventLongDate(date: Date | string = EVENT_STARTS_AT): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: EVENT_TIMEZONE,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(date));
+}
+
+/** e.g. "3 January" */
+export function formatEventMonthDay(date: Date | string = EVENT_STARTS_AT): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: EVENT_TIMEZONE,
+    day: "numeric",
+    month: "long",
   }).format(new Date(date));
 }
 
@@ -161,7 +183,15 @@ export function formatEventTime(date: Date | string = EVENT_STARTS_AT): string {
   }).format(new Date(date));
 }
 
-/** e.g. "31 Dec 2026, 6:00 PM EAT" */
+/** e.g. "6:00 PM – 12:00 AM EAT" */
+export function formatEventTimeRange(
+  startsAt: Date | string = EVENT_STARTS_AT,
+  endsAt: Date | string = EVENT_ENDS_AT,
+): string {
+  return `${formatEventTime(startsAt)} – ${formatEventTime(endsAt)} EAT`;
+}
+
+/** e.g. "03 Jan 2027, 6:00 PM EAT" */
 export function formatDateTimeEt(date: Date | string): string {
   const d = new Date(date);
   const day = new Intl.DateTimeFormat("en-GB", {
@@ -173,7 +203,7 @@ export function formatDateTimeEt(date: Date | string): string {
   return `${day}, ${formatEventTime(d)} EAT`;
 }
 
-/** e.g. "31 Dec 2026" */
+/** e.g. "03 Jan 2027" */
 export function formatDateEt(date: Date | string): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: EVENT_TIMEZONE,

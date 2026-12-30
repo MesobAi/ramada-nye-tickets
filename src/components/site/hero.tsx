@@ -3,9 +3,28 @@ import { Calendar, Clock3, MapPin } from "lucide-react";
 import { Countdown } from "@/components/site/countdown";
 import { Button } from "@/components/ui/button";
 import { PLACEHOLDER_ASSETS } from "@/lib/assets";
-import { EVENT_DEFAULTS, formatEventTime } from "@/lib/event";
+import {
+  EVENT_DEFAULTS,
+  EVENT_ENDS_AT,
+  EVENT_STARTS_AT,
+  formatEventDate,
+  formatEventLongDate,
+  formatEventTime,
+} from "@/lib/event";
 
-export function Hero({ hasPoster = false }: { hasPoster?: boolean }) {
+export function Hero({
+  hasPoster = false,
+  eventName = EVENT_DEFAULTS.name,
+  venue = EVENT_DEFAULTS.venue,
+  startsAt = EVENT_STARTS_AT,
+  endsAt = EVENT_ENDS_AT,
+}: {
+  hasPoster?: boolean;
+  eventName?: string;
+  venue?: string;
+  startsAt?: string;
+  endsAt?: string;
+}) {
   const posterSrc = hasPoster ? "/poster.jpg" : PLACEHOLDER_ASSETS.poster;
 
   return (
@@ -20,14 +39,14 @@ export function Hero({ hasPoster = false }: { hasPoster?: boolean }) {
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
           <div className="space-y-6 text-left">
             <p className="inline-flex items-center rounded-full bg-primary-foreground/12 px-3.5 py-1 text-xs font-medium tracking-wide text-primary-foreground/95">
-              31 December 2026 · Addis Ababa
+              {formatEventLongDate(startsAt)} · Addis Ababa
             </p>
 
             <h1
               id="hero-heading"
               className="text-4xl leading-[1.03] font-semibold tracking-tight text-primary-foreground sm:text-5xl lg:text-7xl lg:tracking-[-0.03em]"
             >
-              {EVENT_DEFAULTS.name}
+              {eventName}
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-primary-foreground/90 sm:text-lg">
@@ -40,21 +59,23 @@ export function Hero({ hasPoster = false }: { hasPoster?: boolean }) {
                   className="size-4 shrink-0 text-background"
                   aria-hidden="true"
                 />
-                <span>Thursday, 31 December 2026</span>
+                <span>{formatEventDate(startsAt)}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Clock3
                   className="size-4 shrink-0 text-background"
                   aria-hidden="true"
                 />
-                <span>{formatEventTime()} – Midnight (12:00–6:00 local time)</span>
+                <span>
+                  {formatEventTime(startsAt)} – Midnight (12:00–6:00 local time)
+                </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <MapPin
                   className="size-4 shrink-0 text-background"
                   aria-hidden="true"
                 />
-                <span>{EVENT_DEFAULTS.venue}</span>
+                <span>{venue}</span>
               </li>
             </ul>
 
@@ -95,7 +116,7 @@ export function Hero({ hasPoster = false }: { hasPoster?: boolean }) {
 
       {/* Slim countdown bar overlapping the hero's bottom edge */}
       <div className="relative z-10 mx-auto -mt-8 max-w-3xl px-2 sm:-mt-9 sm:px-6">
-        <Countdown variant="bar" />
+        <Countdown variant="bar" startsAt={startsAt} endsAt={endsAt} />
       </div>
     </section>
   );

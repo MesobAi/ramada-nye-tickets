@@ -14,6 +14,8 @@ export type AdminBookingRow = {
   unit_price_etb: number;
   quantity: number;
   total_etb: number;
+  referrer_name: string | null;
+  referrer_phone: string | null;
   status: "pending_verification" | "confirmed" | "rejected" | "cancelled";
   created_at: string;
   updated_at: string;
@@ -120,6 +122,16 @@ export type AdminCustomerSummary = {
   bookings: AdminBookingRow[];
 };
 
+export type AdminReferrerSummary = {
+  key: string;
+  name: string;
+  phone: string;
+  approvedAttendees: number;
+  confirmedBookings: number;
+  totalBookings: number;
+  verifiedRevenueEtb: number;
+};
+
 export type AdminDashboardData = {
   stats: {
     totalBookings: number;
@@ -137,10 +149,20 @@ export type AdminDashboardData = {
   payments: AdminPaymentRow[];
   tickets: AdminTicketRow[];
   customers: AdminCustomerSummary[];
+  referrers: AdminReferrerSummary[];
   checkIns: AdminCheckInRow[];
   settings: AdminEventSettings | null;
   ticketTypes: AdminTicketType[];
 };
+
+function normalizeReferrerPhoneKey(phone: string | null | undefined): string {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("251") && digits.length === 12) {
+    return `0${digits.slice(3)}`;
+  }
+  return digits;
+}
 
 /**
  * Loads all admin dashboard data server-side after confirming active admin auth.
@@ -163,7 +185,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     supabase
       .from("bookings")
       .select(
-        "id, reference, customer_name, customer_email, customer_phone, ticket_type_id, ticket_type_name, unit_price_etb, quantity, total_etb, status, created_at, updated_at",
+        "id, reference, customer_name, customer_email, customer_phone, ticket_type_id, ticket_type_name, unit_price_etb, quantity, total_etb, referrer_name, referrer_phone, status, created_at, updated_at",
       )
       .order("created_at", { ascending: false }),
     supabase
@@ -330,6 +352,54 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     b.lastBookingAt.localeCompare(a.lastBookingAt),
   );
 
+  // Group referrers (normalized phone when present, otherwise normalized name)
+  const referrerMap = new Map<string, AdminReferrerSummary>();
+  for (const b of bookings) {
+    const cleanName = (b.referrer_name ?? "").trim();
+    const cleanPhone = (b.referrer_phone ?? "").trim();
+    if (!cleanName && !cleanPhone) continue;
+
+    const phoneKey = normalizeReferrerPhoneKey(cleanPhone);
+    const key = phoneKey
+      ? `phone:${phoneKey}`
+      : `name:${cleanName.toLowerCase()}`;
+
+    const existing = referrerMap.get(key) ?? {
+      key,
+      name: cleanName || "—",
+      phone: cleanPhone || "—",
+      approvedAttendees: 0,
+      confirmedBookings: 0,
+      totalBookings: 0,
+      verifiedRevenueEtb: 0,
+    };
+
+    if (
+      cleanName &&
+      (existing.name === "—" || cleanName.length > existing.name.length)
+    ) {
+      existing.name = cleanName;
+    }
+    if (cleanPhone && existing.phone === "—") {
+      existing.phone = cleanPhone;
+    }
+
+    existing.totalBookings += 1;
+    if (b.status === "confirmed") {
+      existing.confirmedBookings += 1;
+      existing.approvedAttendees += b.quantity;
+      existing.verifiedRevenueEtb += b.total_etb;
+    }
+    referrerMap.set(key, existing);
+  }
+
+  const referrers = [...referrerMap.values()].sort(
+    (a, b) =>
+      b.approvedAttendees - a.approvedAttendees ||
+      b.totalBookings - a.totalBookings ||
+      a.name.localeCompare(b.name),
+  );
+
   return {
     stats: {
       totalBookings: bookings.length,
@@ -347,6 +417,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     payments,
     tickets,
     customers,
+    referrers,
     checkIns,
     settings: (settingsRes.data as AdminEventSettings | null) ?? null,
     ticketTypes: (ticketTypesRes.data ?? []) as AdminTicketType[],

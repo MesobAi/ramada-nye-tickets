@@ -10,7 +10,8 @@ import { SiteHeader } from "@/components/site/site-header";
 import { getBookingPageData } from "@/lib/data";
 
 export default async function HomePage() {
-  const { ticketTypes, payments, salesEnabled } = await getBookingPageData();
+  const { ticketTypes, payments, salesEnabled, eventInfo } =
+    await getBookingPageData();
   const hasPoster = fs.existsSync(
     path.join(process.cwd(), "public", "poster.jpg"),
   );
@@ -36,7 +37,13 @@ export default async function HomePage() {
       </a>
       <SiteHeader showMenu={hasMenu} />
       <main id="main" className="flex-1 bg-background">
-        <Hero hasPoster={hasPoster} />
+        <Hero
+          hasPoster={hasPoster}
+          eventName={eventInfo.name}
+          venue={eventInfo.venue}
+          startsAt={eventInfo.startsAt}
+          endsAt={eventInfo.endsAt}
+        />
 
         <BookingExperience
           initialSlug={initialSlug}
@@ -49,7 +56,11 @@ export default async function HomePage() {
           <HowItWorks />
         </BookingExperience>
       </main>
-      <SiteFooter />
+      <SiteFooter
+        eventName={eventInfo.name}
+        venue={eventInfo.venue}
+        startsAt={eventInfo.startsAt}
+      />
     </>
   );
 }

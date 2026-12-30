@@ -30,7 +30,8 @@ import {
   formatDateTimeEt,
   formatEtb,
   formatEventDate,
-  formatEventTime,
+  formatEventLongDate,
+  formatEventTimeRange,
   type PaymentMethodId,
 } from "@/lib/event";
 import { getAdminSupabase } from "@/lib/supabase/admin";
@@ -84,7 +85,10 @@ type TicketRow = {
   checked_in_at: string | null;
 };
 
-function getBookingStatusMeta(status: BookingRow["status"]) {
+function getBookingStatusMeta(
+  status: BookingRow["status"],
+  startsAt: string = EVENT_DEFAULTS.startsAt,
+) {
   switch (status) {
     case "confirmed":
       return {
@@ -92,8 +96,7 @@ function getBookingStatusMeta(status: BookingRow["status"]) {
         badgeVariant: "default" as const,
         icon: CheckCircle2,
         title: "Your tickets are ready",
-        description:
-          "Your payment has been verified. Show the QR code for each attendee at the entrance on December 31.",
+        description: `Your payment has been verified. Show the QR code for each attendee at the entrance on ${formatEventLongDate(startsAt)}.`,
       };
     case "rejected":
       return {
@@ -240,7 +243,7 @@ export default async function BookingStatusPage({
   const startsAt = settings?.starts_at || EVENT_DEFAULTS.startsAt;
   const endsAt = settings?.ends_at || EVENT_DEFAULTS.endsAt;
   const dateLabel = formatEventDate(startsAt);
-  const timeLabel = `${formatEventTime(startsAt)} – ${formatEventTime(endsAt)} EAT`;
+  const timeLabel = formatEventTimeRange(startsAt, endsAt);
 
   const entranceCards: EntranceCardData[] =
     booking.status === "confirmed" && tickets.length > 0
@@ -280,7 +283,7 @@ export default async function BookingStatusPage({
         )
       : [];
 
-  const statusMeta = getBookingStatusMeta(booking.status);
+  const statusMeta = getBookingStatusMeta(booking.status, startsAt);
   const StatusIcon = statusMeta.icon;
   const paymentLabel = payment
     ? PAYMENT_DEFAULTS[payment.method]?.label ?? payment.method
@@ -309,11 +312,10 @@ export default async function BookingStatusPage({
                 </span>
               </p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-heading">
-                {EVENT_DEFAULTS.name}
+                {eventName}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Thursday, 31 December 2026 · {formatEventTime()} – 12:00 AM EAT
-                · {EVENT_DEFAULTS.venue}
+                {dateLabel} · {timeLabel} · {venue}
               </p>
             </div>
             <Badge variant={statusMeta.badgeVariant} className="w-fit">
@@ -489,7 +491,7 @@ export default async function BookingStatusPage({
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter eventName={eventName} venue={venue} startsAt={startsAt} />
     </>
   );
 }

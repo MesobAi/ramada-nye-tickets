@@ -153,7 +153,7 @@ export function AdminDashboard({
       if (resCategory !== "all" && b.ticket_type_name !== resCategory) return false;
       if (resDate && !b.created_at.startsWith(resDate)) return false;
       if (q) {
-        const hay = `${b.reference} ${b.customer_name} ${b.customer_phone} ${b.customer_email}`.toLowerCase();
+        const hay = `${b.reference} ${b.customer_name} ${b.customer_phone} ${b.customer_email} ${b.referrer_name ?? ""} ${b.referrer_phone ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -551,6 +551,8 @@ export function AdminDashboard({
               </Card>
             </div>
 
+            <ReferrersCard referrers={initialData.referrers} />
+
             <Card className="rounded-3xl bg-card py-6 shadow-warm ring-0">
               <CardHeader className="px-6">
                 <CardTitle className="text-base font-semibold">
@@ -771,7 +773,7 @@ export function AdminDashboard({
                       setResSearch(e.target.value);
                       setResPage(1);
                     }}
-                    placeholder="Name, phone, email or ref"
+                    placeholder="Name, phone, email, ref or referrer"
                     className="bg-secondary/55 pl-10"
                   />
                 </div>
@@ -830,6 +832,7 @@ export function AdminDashboard({
                       <TableHead>Customer</TableHead>
                       <TableHead>Phone</TableHead>
                       <TableHead>Category</TableHead>
+                      <TableHead>Referred by</TableHead>
                       <TableHead className="text-right">Qty</TableHead>
                       <TableHead className="text-right">Total</TableHead>
                       <TableHead>Status</TableHead>
@@ -840,7 +843,7 @@ export function AdminDashboard({
                     {pagedReservations.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={8}
+                          colSpan={9}
                           className="text-center text-muted-foreground"
                         >
                           No reservations match your filters.
@@ -861,6 +864,24 @@ export function AdminDashboard({
                             {b.customer_phone}
                           </TableCell>
                           <TableCell>{b.ticket_type_name}</TableCell>
+                          <TableCell>
+                            {b.referrer_name || b.referrer_phone ? (
+                              <div className="min-w-0">
+                                {b.referrer_name && (
+                                  <p className="truncate font-medium text-foreground">
+                                    {b.referrer_name}
+                                  </p>
+                                )}
+                                {b.referrer_phone && (
+                                  <p className="text-xs tabular-nums text-muted-foreground">
+                                    {b.referrer_phone}
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
                           <TableCell className="text-right tabular-nums">
                             {b.quantity}
                           </TableCell>
@@ -909,6 +930,8 @@ export function AdminDashboard({
                 )}
               </CardContent>
             </Card>
+
+            <ReferrersCard referrers={initialData.referrers} />
           </TabsContent>
 
           {/* TICKETS */}
@@ -1457,6 +1480,19 @@ export function AdminDashboard({
                   {formatEtb(selectedBooking.total_etb)}
                 </span>
               </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Referred by</span>
+                <span className="text-right">
+                  {selectedBooking.referrer_name || selectedBooking.referrer_phone
+                    ? [
+                        selectedBooking.referrer_name,
+                        selectedBooking.referrer_phone,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "—"}
+                </span>
+              </div>
               <Separator />
               <p className="font-medium">
                 Payments ({bookingPayments.length})
@@ -1544,6 +1580,68 @@ export function AdminDashboard({
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function ReferrersCard({
+  referrers,
+}: {
+  referrers: AdminDashboardData["referrers"];
+}) {
+  return (
+    <Card className="rounded-3xl bg-card py-6 shadow-warm ring-0">
+      <CardHeader className="px-6">
+        <CardTitle className="text-base font-semibold">
+          Approved attendees per referrer
+        </CardTitle>
+        <CardDescription>
+          Count of attendees from confirmed reservations, grouped by referral
+          person.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="overflow-x-auto px-6">
+        {referrers.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No referral bookings yet.
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Referrer</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead className="text-right">
+                  Approved attendees
+                </TableHead>
+                <TableHead className="text-right">Confirmed bookings</TableHead>
+                <TableHead className="text-right">Total bookings</TableHead>
+                <TableHead className="text-right">Verified revenue</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {referrers.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell className="font-medium">{r.name}</TableCell>
+                  <TableCell className="tabular-nums">{r.phone}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">
+                    {r.approvedAttendees}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {r.confirmedBookings}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {r.totalBookings}
+                  </TableCell>
+                  <TableCell className="text-right whitespace-nowrap tabular-nums">
+                    {formatEtb(r.verifiedRevenueEtb)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

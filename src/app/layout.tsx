@@ -2,6 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
+import {
+  EVENT_DEFAULTS,
+  EVENT_STARTS_AT,
+  formatEventLongDate,
+  formatEventTime,
+} from "@/lib/event";
 import "./globals.css";
 
 const geist = Geist({
@@ -12,11 +18,10 @@ const geist = Geist({
 
 export const metadata: Metadata = {
   title: {
-    default: "New Year's Eve Celebration · Ramada Hotel, Addis Ababa",
+    default: `${EVENT_DEFAULTS.name} · ${EVENT_DEFAULTS.venue}`,
     template: "%s · Ramada NYE 2026",
   },
-  description:
-    "Ring in the New Year at Ramada Hotel, Addis Ababa. Food, drinks and DJ from 6:00 PM until midnight on December 31, 2026. Reserve your ticket with Talent Bridge Ethiopia.",
+  description: `Ring in the New Year at ${EVENT_DEFAULTS.venue}. Food, drinks and DJ from ${formatEventTime(EVENT_STARTS_AT)} until midnight on ${formatEventLongDate(EVENT_STARTS_AT)}. Reserve your ticket with ${EVENT_DEFAULTS.organizer}.`,
   applicationName: "Ramada NYE 2026",
 };
 

@@ -148,6 +148,8 @@ export function BookingWizard({
   const [attendeeNames, setAttendeeNames] = useState<[string, string]>(["", ""]);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [referrerName, setReferrerName] = useState("");
+  const [referrerPhone, setReferrerPhone] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | "">("");
   const [transactionReference, setTransactionReference] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -239,6 +241,8 @@ export function BookingWizard({
       email,
       phone,
       attendeeNames: attendeeNames.slice(0, quantity),
+      referrerName,
+      referrerPhone,
     });
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors as AllErrors);
@@ -419,6 +423,8 @@ export function BookingWizard({
         for (const name of attendeeNames.slice(0, quantity)) {
           formData.append("attendeeNames", name);
         }
+        formData.set("referrerName", referrerName);
+        formData.set("referrerPhone", referrerPhone);
         formData.set("paymentMethod", paymentMethod);
         formData.set("transactionReference", transactionReference);
         formData.set("website", honeypotRef.current?.value ?? "");
@@ -445,7 +451,9 @@ export function BookingWizard({
           fieldErrors.phone ||
           fieldErrors.attendeeNames ||
           fieldErrors.attendeeName_0 ||
-          fieldErrors.attendeeName_1
+          fieldErrors.attendeeName_1 ||
+          fieldErrors.referrerName ||
+          fieldErrors.referrerPhone
         ) {
           setStep(2);
         } else if (fieldErrors.ticketSlug) {
@@ -878,6 +886,78 @@ export function BookingWizard({
                             message={errors.attendeeNames}
                           />
                         </div>
+
+                        <div className="mt-1 space-y-3 rounded-2xl bg-secondary/45 p-4">
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              Referred by{" "}
+                              <span className="text-xs font-normal text-muted-foreground">
+                                (optional)
+                              </span>
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              If someone invited or referred you, enter their
+                              name and phone number.
+                            </p>
+                          </div>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div>
+                              <Label htmlFor="referrerName">
+                                Referrer full name
+                              </Label>
+                              <Input
+                                id="referrerName"
+                                name="referrerName"
+                                placeholder="e.g. Hanna Tesfaye"
+                                value={referrerName}
+                                onChange={(e) => {
+                                  setReferrerName(e.target.value);
+                                  clearError("referrerName");
+                                }}
+                                aria-invalid={Boolean(errors.referrerName)}
+                                aria-describedby={
+                                  errors.referrerName
+                                    ? "referrerName-error"
+                                    : undefined
+                                }
+                                className="mt-1.5 bg-card"
+                              />
+                              <FieldError
+                                id="referrerName-error"
+                                message={errors.referrerName}
+                              />
+                            </div>
+
+                            <div>
+                              <Label htmlFor="referrerPhone">
+                                Referrer phone number
+                              </Label>
+                              <Input
+                                id="referrerPhone"
+                                name="referrerPhone"
+                                type="tel"
+                                inputMode="tel"
+                                placeholder="09XX XXX XXX"
+                                value={referrerPhone}
+                                onChange={(e) => {
+                                  setReferrerPhone(e.target.value);
+                                  clearError("referrerPhone");
+                                }}
+                                aria-invalid={Boolean(errors.referrerPhone)}
+                                aria-describedby={
+                                  errors.referrerPhone
+                                    ? "referrerPhone-error"
+                                    : undefined
+                                }
+                                className="mt-1.5 bg-card"
+                              />
+                              <FieldError
+                                id="referrerPhone-error"
+                                message={errors.referrerPhone}
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
@@ -1081,7 +1161,7 @@ export function BookingWizard({
                             name="transactionReference"
                             autoComplete="off"
                             spellCheck={false}
-                            placeholder="e.g. FT2612310012AB or TB123456789"
+                            placeholder="e.g. FT2701030012AB or TB123456789"
                             value={transactionReference}
                             onChange={(e) => {
                               setTransactionReference(e.target.value);

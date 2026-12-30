@@ -1,7 +1,10 @@
 "use server";
 
 import { z } from "zod";
-import { getTicketAvailability } from "@/lib/event";
+import {
+  getTicketAvailability,
+  LATE_REGISTRATION_STARTS_AT,
+} from "@/lib/event";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { ALLOWED_RECEIPT_MIME_TYPES } from "@/lib/receipts";
 import { inspectStoredReceipt } from "@/lib/receipts-server";
@@ -81,6 +84,8 @@ export async function submitBooking(
     ticketSlug: String(formData.get("ticketSlug") ?? "early") || "early",
     quantity: String(formData.get("quantity") ?? ""),
     attendeeNames,
+    referrerName: String(formData.get("referrerName") ?? ""),
+    referrerPhone: String(formData.get("referrerPhone") ?? ""),
     paymentMethod: String(formData.get("paymentMethod") ?? ""),
     transactionReference: String(formData.get("transactionReference") ?? ""),
   });
@@ -188,11 +193,15 @@ export async function submitBooking(
     });
   }
 
+  const salesStartAt =
+    ticket.sales_start_at ??
+    (ticket.slug === "late" ? LATE_REGISTRATION_STARTS_AT : null);
+
   const availability = getTicketAvailability(
     {
       name: ticket.name,
       priceEtb: ticket.price_etb,
-      salesStartAt: ticket.sales_start_at,
+      salesStartAt,
       salesEndAt: ticket.sales_end_at,
       isActive: ticket.is_active,
     },
@@ -249,6 +258,8 @@ export async function submitBooking(
         quantity: fields.quantity,
         total_etb: totalEtb,
         attendee_names: fields.attendeeNames,
+        referrer_name: fields.referrerName || null,
+        referrer_phone: fields.referrerPhone || null,
         status: "pending_verification",
       })
       .select("id")

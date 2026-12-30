@@ -50,6 +50,31 @@ const baseBookingFieldsSchema = z.object({
     .array(attendeeNameSchema)
     .min(1, "Enter each attendee's name.")
     .max(MAX_TICKETS_PER_BOOKING, `At most ${MAX_TICKETS_PER_BOOKING} attendees per booking.`),
+  referrerName: z
+    .string()
+    .trim()
+    .max(100, "Referrer name is too long.")
+    .refine(
+      (value) => value === "" || value.length >= 2,
+      "Enter the referrer's full name (at least 2 characters).",
+    )
+    .optional()
+    .default(""),
+  referrerPhone: z
+    .string()
+    .trim()
+    .max(20, "Referrer phone number is too long.")
+    .refine(
+      (value) => value === "" || /^\+?[0-9][0-9\s\-()]*$/.test(value),
+      "Use digits only (e.g. 0912 345 678 or +251 912 345 678).",
+    )
+    .refine((value) => {
+      if (value === "") return true;
+      const digits = value.replace(/\D/g, "");
+      return digits.length >= 9 && digits.length <= 15;
+    }, "Enter a valid phone number.")
+    .optional()
+    .default(""),
   paymentMethod: z.enum(PAYMENT_METHODS, {
     error: "Choose CBE or Telebirr.",
   }),
@@ -100,15 +125,18 @@ export function validateBookingFields(
   return flattenFieldErrors<BookingFields>(parsed.error.issues);
 }
 
-/** Step 2: customer details + attendee names. */
+/** Step 2: customer details + attendee names + optional referral person. */
 export function validateCustomerDetails(
-  fields: Pick<BookingFields, "fullName" | "email" | "phone" | "attendeeNames">,
+  fields: Pick<BookingFields, "fullName" | "email" | "phone" | "attendeeNames"> &
+    Partial<Pick<BookingFields, "referrerName" | "referrerPhone">>,
 ): Record<string, string | undefined> {
   const schema = baseBookingFieldsSchema.pick({
     fullName: true,
     email: true,
     phone: true,
     attendeeNames: true,
+    referrerName: true,
+    referrerPhone: true,
   });
   const parsed = schema.safeParse(fields);
   if (parsed.success) return {};
